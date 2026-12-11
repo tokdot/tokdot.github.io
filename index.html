@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f7f5">
+    <meta name="description" content="Smash!!!! と Double Bite!!。個人開発のアプリをつくっています。">
+    <title>Tok.DoT — あったらいいなを、アプリに。</title>
+
+    <style>
+      /* 色や影など、ページ全体で使う基本設定 */
+      :root {
+        --bg: #f6f7f5;
+        --surface: #fff;
+        --ink: #202522;
+        --muted: #737a73;
+        --green: #28513e;
+        --green-soft: #e7efe9;
+        --lime: #d8f36a;
+        --line: #e4e8e2;
+        --orange: #c9684d;
+        --shadow: 0 2px 10px #26372a0a;
+      }
+
+      /* ページ共通 */
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        padding-top: calc(var(--fixed-header-height, 72px) + env(safe-area-inset-top, 0px));
+        padding-bottom: var(--fixed-footer-height, 56px);
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+        line-height: 1.6;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .layout {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+
+      /* ヘッダーと検索欄 */
+      .topbar {
+        height: 72px;
+        position: fixed;
+        top: env(safe-area-inset-top, 0px);
+        left: 0;
+        right: 0;
+        z-index: 5;
+        background: #ffffffed;
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+      }
+
+      .top-inner {
+        height: 100%;
+        width: min(1360px, calc(100% - 56px));
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 35px;
+      }
+
+      .brand {
+        min-width: 205px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 820;
+        letter-spacing: -0.04em;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        object-fit: cover;
+        border-radius: 11px;
+      }
+
+      .brand small {
+        display: block;
+        color: #848b83;
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        font-weight: 650;
+        text-transform: uppercase;
+        margin-top: -2px;
+      }
+
+      .search {
+        height: 44px;
+        width: min(550px, 60vw);
+        margin-left: auto;
+        border-radius: 99px;
+        background: #f0f2ef;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 17px;
+        transition: 0.18s;
+      }
+
+      .search:focus-within {
+        background: #fff;
+        border-color: #bccdbf;
+        box-shadow: 0 0 0 3px #28513e12;
+      }
+
+      .search svg {
+        color: #6c766d;
+        flex: none;
+      }
+
+      .search input {
+        outline: 0;
+        border: 0;
+        background: transparent;
+        width: 100%;
+        font-size: 13px;
+        color: var(--ink);
+      }
+
+      .search input::placeholder {
+        color: #858d85;
+      }
+
+      /* メイン領域とサイドバー */
+      .page {
+        width: min(1360px, calc(100% - 56px));
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 50px;
+      }
+
+      .sidebar {
+        padding: 33px 0;
+      }
+
+      .side-note {
+        margin: 0 8px;
+        padding: 17px 15px;
+        background: #eeefe9;
+        border-radius: 15px;
+        color: #70776c;
+        font-size: 10px;
+        line-height: 1.85;
+      }
+
+      .side-note + .side-note {
+        margin-top: 12px;
+      }
+
+      .side-note strong {
+        display: block;
+        color: #3c493c;
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      /* ページ見出しとカテゴリ絞り込み */
+      main {
+        min-width: 0;
+        padding: 37px 0 70px;
+      }
+
+      .intro {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 26px;
+      }
+
+      .eyebrow {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7b8b73;
+      }
+
+      .intro h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        line-height: 1.3;
+        letter-spacing: -0.065em;
+        margin: 7px 0 5px;
+        width: max-content;
+      }
+
+      .intro h1 .intro-line-first {
+        display: block;
+      }
+
+      .intro h1 .intro-line-second {
+        display: block;
+        width: 100%;
+        text-align: right;
+      }
+
+      .intro p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .section-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 27px 0 13px;
+      }
+
+      .section-bar h2 {
+        font-size: 16px;
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+
+      .section-bar span {
+        font-size: 10px;
+        color: #8b9289;
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+        overflow: auto;
+        scrollbar-width: none;
+        padding: 2px 0 15px;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .filter {
+        border: 1px solid #dfe4dd;
+        border-radius: 99px;
+        background: #fff;
+        color: #5f685f;
+        padding: 8px 15px;
+        font-size: 11px;
+        font-weight: 680;
+        white-space: nowrap;
+        transition: 0.18s;
+      }
+
+      .filter:hover {
+        border-color: #a9b9a9;
+      }
+
+      .filter.active {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+      }
+
+      /* アプリカードと検索結果がない場合の表示 */
+      .app-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+      }
+
+      .app-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+        min-width: 0;
+      }
+
+      .app-card:hover {
+        transform: translateY(-2px);
+        border-color: #d1dbd1;
+        box-shadow: 0 8px 24px #26372a10;
+      }
+
+      .card-preview {
+        display: block;
+        width: 108px;
+        aspect-ratio: 4 / 3;
+        flex: none;
+        object-fit: contain;
+        background: #f1f2ef;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .card-main {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .app-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 17px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .app-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .app-heading {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .app-heading h3 {
+        font-size: 20px;
+        line-height: 1.35;
+        letter-spacing: -0.035em;
+        margin: 0 0 4px;
+        overflow-wrap: anywhere;
+      }
+
+      .developer {
+        font-size: 10px;
+        color: #818981;
+      }
+
+      .card-category {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #69746b;
+        margin: 15px 0 7px;
+      }
+
+      .card-desc {
+        font-size: 11px;
+        line-height: 1.8;
+        color: #656d65;
+        margin: 0;
+        min-height: 40px;
+      }
+
+      .card-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid #edf0ec;
+        margin-top: 15px;
+        padding-top: 13px;
+      }
+
+      .maker-tag {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 9px;
+        color: #848c83;
+      }
+
+      .maker-dot {
+        width: 6px;
+        height: 6px;
+        background: #9bab83;
+        border-radius: 50%;
+      }
+
+      .detail-button {
+        display: inline-block;
+        border: 0;
+        background: #edf3ed;
+        color: var(--green);
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 750;
+        padding: 8px 13px;
+        text-decoration: none;
+        transition: 0.18s;
+      }
+
+      .detail-button:hover {
+        background: var(--green);
+        color: white;
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        background: white;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        padding: 38px 20px;
+        text-align: center;
+        color: #7e877d;
+        font-size: 12px;
+      }
+
+      .empty strong {
+        display: block;
+        color: #495448;
+        margin-bottom: 5px;
+      }
+
+      /* つくり手紹介とフッター */
+      .maker-banner {
+        margin-top: 28px;
+        padding: 19px 21px;
+        border-radius: 16px;
+        background: #e9eee7;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .maker-stamp {
+        width: 39px;
+        height: 39px;
+        border-radius: 13px;
+        background: #fff;
+        color: var(--green);
+        display: grid;
+        place-items: center;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 20px;
+        box-shadow: 0 2px 7px #26372a0a;
+      }
+
+      .maker-banner strong {
+        display: block;
+        font-size: 11px;
+        margin-bottom: 2px;
+      }
+
+      .maker-banner .mobile-break {
+        display: none;
+      }
+
+      .maker-banner p {
+        font-size: 10px;
+        color: #737c72;
+        margin: 0;
+      }
+
+      .maker-link {
+        margin-left: auto;
+        flex: none;
+        text-decoration: none;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 750;
+      }
+
+      .maker-link:hover {
+        text-decoration: underline;
+      }
+
+      .footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        border-top: 1px solid var(--line);
+        background: #fff;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .footer-inner {
+        width: min(1360px, calc(100% - 56px));
+        margin: auto;
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #899087;
+        font-size: 9px;
+      }
+
+      .footer-brand {
+        color: #485348;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-decoration: none;
+      }
+
+      .footer-decoration {
+        color: #8b9a74;
+      }
+
+      /* タブレット向けレイアウト */
+      @media (max-width: 920px) {
+        .top-inner,
+        .page,
+        .footer-inner {
+          width: calc(100% - 40px);
+        }
+
+        .page {
+          grid-template-columns: 220px minmax(0, 1fr);
+          gap: 25px;
+        }
+
+        .brand {
+          min-width: 165px;
+        }
+
+        .app-grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .app-card {
+          padding: 15px;
+        }
+
+        .card-main {
+          gap: 11px;
+        }
+
+        .app-icon {
+          width: 54px;
+          height: 54px;
+          border-radius: 15px;
+        }
+
+        .intro {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 7px;
+        }
+
+      }
+
+      /* スマートフォン向けレイアウト */
+      @media (max-width: 680px) {
+        body {
+          padding-top: calc(var(--fixed-header-height, 64px) + env(safe-area-inset-top, 0px));
+          padding-bottom: var(--fixed-footer-height, 53px);
+        }
+
+        .topbar {
+          height: 64px;
+        }
+
+        .top-inner {
+          width: calc(100% - 30px);
+          gap: 13px;
+        }
+
+        .brand {
+          min-width: 0;
+          font-size: 13px;
+        }
+
+        .brand-icon {
+          width: 31px;
+          height: 31px;
+          border-radius: 11px;
+        }
+
+        .brand small {
+          font-size: 8px;
+        }
+
+        .search {
+          height: 40px;
+          width: auto;
+          margin-left: 0;
+          flex: 1;
+          padding: 0 12px;
+          gap: 8px;
+        }
+
+        .search input {
+          font-size: 11px;
+        }
+
+        .search svg {
+          width: 16px;
+        }
+
+        .page {
+          width: calc(100% - 30px);
+          display: block;
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        main {
+          padding: 23px 0 48px;
+        }
+
+        .intro {
+          margin-bottom: 20px;
+        }
+
+        .intro h1 {
+          font-size: 25px;
+          margin: 5px 0;
+        }
+
+        .intro p {
+          font-size: 11px;
+        }
+
+        .section-bar {
+          margin: 22px 0 10px;
+        }
+
+        .section-bar h2 {
+          font-size: 14px;
+        }
+
+        .filters {
+          padding-bottom: 12px;
+        }
+
+        .filter {
+          font-size: 10px;
+          padding: 7px 12px;
+        }
+
+        .app-grid {
+          grid-template-columns: 1fr;
+          gap: 9px;
+        }
+
+        .card-main {
+          gap: 9px;
+        }
+
+        .app-card {
+          padding: 14px;
+          border-radius: 15px;
+        }
+
+        .app-icon {
+          width: 48px;
+          height: 48px;
+        }
+
+        .card-category {
+          margin: 12px 0 5px;
+        }
+
+        .card-desc {
+          min-height: 0;
+        }
+
+        .card-bottom {
+          margin-top: 12px;
+          padding-top: 11px;
+        }
+
+        .maker-banner {
+          margin-top: 20px;
+          padding: 16px;
+        }
+
+        .maker-banner .mobile-break {
+          display: block;
+        }
+
+        .footer-inner {
+          width: calc(100% - 30px);
+          min-height: 53px;
+        }
+
+        .footer-inner span:last-child {
+          display: none;
+        }
+      }
+
+      /* OS側で動きを減らす設定が有効な場合 */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=BBH+Hegarty&amp;family=Comfortaa:wght@300..700&amp;family=Kosugi+Maru&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=RocknRoll+One&amp;family=Rubik+Doodle+Shadow&amp;family=Saira:ital,wght@0,100..900;1,100..900&amp;family=Seymour+One&amp;family=Yuji+Boku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
+    <link rel="stylesheet" href="assets/site-fonts.css">
+    <link rel="stylesheet" href="assets/site-interactions.css">
+  </head>
+
+  <body>
+    <div class="layout" id="top">
+      <!-- ヘッダー：ブランドとアプリ検索 -->
+      <header class="topbar">
+        <div class="top-inner">
+          <a class="brand" href="#top">
+            <img class="brand-icon" src="apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン">
+            <span class="brand-lockup">
+              <span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span>
+              <span class="brand-tagline">Take Your Step.</span>
+            </span>
+          </a>
+
+          <label class="search" aria-label="アプリを検索">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/>
+              <path d="m16 16 4.1 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <input id="search" type="search" placeholder="アプリを検索" autocomplete="off">
+          </label>
+
+        </div>
+      </header>
+
+      <div class="page">
+        <!-- サイドバー：つくり手のメッセージ -->
+        <aside class="sidebar">
+          <div class="side-note">
+            <strong>今日の一歩を、あなたらしく。</strong>
+            その一歩を支えられるよう、使いやすさを大切にしながらアプリを育てています。
+          </div>
+          <div class="side-note">
+            <strong>手のひらに、ちいさな便利を。</strong>
+            スマートフォンで手軽に使えるアプリをつくっています。
+          </div>
+        </aside>
+
+        <!-- メイン：紹介文、絞り込み、アプリ一覧 -->
+        <main>
+          <section class="intro">
+            <div>
+              <div class="eyebrow">A tiny indie app shelf</div>
+              <h1><span class="intro-line-first">「あったらいいな」を、</span><span class="intro-line-second">アプリに。</span></h1>
+              <p>日々を楽しく、ちょっと便利にするアプリをつくっています。</p>
+            </div>
+          </section>
+
+          <div class="section-bar">
+            <h2>アプリを見つける</h2>
+            <span id="result-count">2件</span>
+          </div>
+
+          <div class="filters" id="filters" aria-label="カテゴリで絞り込み"></div>
+          <section class="app-grid" id="app-grid" aria-label="アプリ一覧" aria-live="polite"></section>
+
+          <aside class="maker-banner">
+            <img class="maker-stamp" src="apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン">
+            <div>
+              <strong>自分が使いたいと思う<br class="mobile-break">アプリを、ひとつずつ。</strong>
+              <p>これからも更新を続けていきます。気になるアプリを見つけてもらえたらうれしいです。</p>
+            </div>
+            <a class="maker-link" href="about.html">つくり手について →</a>
+          </aside>
+        </main>
+      </div>
+
+      <!-- フッター -->
+      <footer class="footer">
+        <div class="footer-inner">
+          <a class="footer-brand" href="blog/index.html">Tok.DoTのブログ</a>
+          <span>日々を楽しく、ちょっと便利に。</span>
+          <button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">OFUSEで応援</button>
+          <span>Take Your Step.</span>
+        </div>
+      </footer>
+    </div>
+
+    <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
+      <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
+      <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
+      <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
+      <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。支援は任意です。</p>
+      <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
+    </dialog>
+
+    <script>
+      // アプリ一覧、表示中のカテゴリ、画面要素
+      let apps = [];
+      let filters = ["すべて"];
+      let activeFilter = "すべて";
+
+      const grid = document.getElementById("app-grid");
+      const search = document.getElementById("search");
+
+      // カテゴリ絞り込みボタンを作る
+      function renderFilters() {
+        const host = document.getElementById("filters");
+        host.innerHTML = filters
+          .map((item) => {
+            const isActive = activeFilter === item;
+            const label = item === "すべて" ? "すべてのアプリ" : item;
+            return `<button class="filter${isActive ? " active" : ""}" type="button" aria-pressed="${isActive}" data-filter="${item}">${label}</button>`;
+          })
+          .join("");
+
+        host.querySelectorAll("button").forEach((button) => {
+          button.addEventListener("click", () => setFilter(button.dataset.filter));
+        });
+      }
+
+      // 選択中カテゴリを更新し、アプリ一覧を再表示する
+      function setFilter(value) {
+        activeFilter = value;
+
+        document.querySelectorAll("[data-filter]").forEach((button) => {
+          const isActive = button.dataset.filter === value;
+          button.classList.toggle("active", isActive);
+
+          if (button.classList.contains("filter")) {
+            button.setAttribute("aria-pressed", String(isActive));
+          }
+        });
+
+        renderApps();
+      }
+
+      // アプリ名に使うフォント用のCSSクラスを選ぶ
+      function appNameClass(app) {
+        return app.nameFont === "Alfa Slab One"
+          ? "app-name-alfa"
+          : app.nameFont === "Rubik Doodle Shadow"
+            ? "app-name-rubik"
+            : "app-name-kosugi";
+      }
+
+      // Smash!!!! の「!!!!」に専用の装飾を付ける
+      function appNameHtml(app) {
+        return app.id === "smash"
+          ? 'Smash<span class="smash-exclamations">!!!!</span>'
+          : app.name;
+      }
+
+      // 検索文字とカテゴリに合うアプリカードを表示する
+      function renderApps() {
+        const query = search.value.trim().toLowerCase();
+        const matches = apps.filter((app) => {
+          const matchesCategory = activeFilter === "すべて" || app.category === activeFilter;
+          const searchableText = `${app.name} ${app.category} ${app.kind} ${app.summary} ${app.description}`;
+          const matchesSearch = !query || searchableText.toLowerCase().includes(query);
+          return matchesCategory && matchesSearch;
+        });
+
+        document.getElementById("result-count").textContent = `${matches.length}件`;
+
+        if (!matches.length) {
+          grid.innerHTML = '<div class="empty"><strong>アプリが見つかりませんでした</strong>検索キーワードやカテゴリを変えてみてください。</div>';
+          return;
+        }
+
+        grid.innerHTML = matches
+          .map((app) => `
+            <article class="app-card">
+              <div class="card-main">
+                <img class="app-icon" src="apps/${app.id}/${app.icon}" alt="${app.name} アイコン">
+                <div class="app-heading">
+                  <h3 class="${appNameClass(app)}">${appNameHtml(app)}</h3>
+                  <div class="developer">${app.developer} · ${app.kind}</div>
+                </div>
+                <img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面">
+              </div>
+              <div class="card-category">${app.category} · ${app.kind}</div>
+              <p class="card-desc">${app.summary}</p>
+              <div class="card-bottom">
+                <span class="maker-tag"><span class="maker-dot"></span>Indie made</span>
+                <a class="detail-button" href="apps/detail.html?id=${encodeURIComponent(app.id)}">アプリ詳細</a>
+              </div>
+            </article>
+          `)
+          .join("");
+      }
+
+      // 一覧ファイルと、各アプリの情報ファイルを読み込む
+      async function loadApps() {
+        try {
+          const manifestResponse = await fetch("apps/apps.json");
+          if (!manifestResponse.ok) {
+            throw new Error("アプリ一覧を読み込めません");
+          }
+
+          const ids = await manifestResponse.json();
+          const loaded = await Promise.all(
+            ids.map(async (id) => {
+              try {
+                const response = await fetch(`apps/${encodeURIComponent(id)}/app.json`);
+                if (!response.ok) return null;
+
+                const app = await response.json();
+                return app.id === id ? app : null;
+              } catch {
+                return null;
+              }
+            })
+          );
+
+          apps = loaded.filter(Boolean);
+          filters = ["すべて", ...new Set(apps.map((app) => app.category))];
+          renderFilters();
+          renderApps();
+        } catch (error) {
+          console.error("アプリ一覧を読み込めませんでした", error);
+          grid.innerHTML = '<div class="empty"><strong>アプリ一覧を読み込めませんでした</strong>ページを再読み込みしてください。</div>';
+          document.getElementById("result-count").textContent = "0件";
+        }
+      }
+
+      search.addEventListener("input", renderApps);
+      loadApps();
+    </script>
+    <script src="assets/fixed-bars.js" defer></script>
+    <script src="assets/ofuse-modal.js" defer></script>
+  </body>
+</html>

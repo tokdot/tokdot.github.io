@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="description" content="Tok.DoTの開発日記。">
+  <title>開発日記 — Tok.DoT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BBH+Hegarty&amp;family=Comfortaa:wght@300..700&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=Saira:ital,wght@0,100..900;1,100..900&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="../assets/site-fonts.css">
+  <link rel="stylesheet" href="../assets/site-interactions.css">
+  <style>
+    :root{--bg:#f6f7f5;--surface:#fff;--ink:#202522;--muted:#737a73;--green:#28513e;--line:#e4e8e2}
+    *{box-sizing:border-box}
+    body{margin:0;padding-top:calc(var(--fixed-header-height,68px) + env(safe-area-inset-top,0px));padding-bottom:var(--fixed-footer-height,55px);background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.8}
+    a{color:inherit}
+    .topbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:68px;background:#ffffffed;border-bottom:1px solid var(--line);z-index:5;backdrop-filter:blur(14px)}
+    .top-inner{width:min(960px,calc(100% - 40px));height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-size:14px;font-weight:800}
+    .back-link{font-size:11px;color:#667166;text-decoration:none}
+    main{width:min(760px,calc(100% - 40px));margin:auto;padding:34px 0 40px}
+    .page-title{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;letter-spacing:-.03em}
+    .page-lead{margin:8px 0 26px;color:#697269;font-size:12px}
+    .article-list{display:grid;gap:12px}
+    .article-card{width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px 20px;cursor:pointer;color:var(--ink)}
+    .article-card:hover{border-color:#cbd7cb}
+    .article-date{display:block;font-size:10px;color:#858d85}
+    .article-card h2{margin:3px 0 5px;font-size:16px}
+    .article-card p{margin:0;color:#697269;font-size:12px}
+    .article-view{display:none;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:24px}
+    .article-view.is-open{display:block}
+    .article-view h1{margin:4px 0 12px;font-size:24px;line-height:1.5}
+    .article-view p{margin:0 0 14px;font-size:14px;white-space:pre-line}
+    .article-back{border:0;background:#edf1eb;color:#3d624e;border-radius:999px;padding:8px 13px;font-size:11px;cursor:pointer}
+    .error{padding:20px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#697269;font-size:12px}
+    .footer{position:fixed;bottom:0;left:0;right:0;z-index:5;border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+    .footer-inner{width:min(960px,calc(100% - 40px));min-height:55px;margin:auto;display:flex;align-items:center;justify-content:space-between;color:#899087;font-size:9px}
+    .footer-brand{color:#485348;font-weight:800;letter-spacing:.1em;text-decoration:none}
+    @media(max-width:600px){
+      .top-inner,.footer-inner{width:calc(100% - 30px)}
+      main{width:calc(100% - 34px);padding-top:24px}
+      .page-title{font-size:24px}
+      .article-card{padding:16px}
+      .article-view{padding:18px}
+      .footer-inner span:last-child{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="../index.html"><img class="brand-icon" src="../apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a>
+      <a class="back-link" href="../index.html">← アプリ一覧へ</a>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="page-title">開発日記</h1>
+    <p class="page-lead">アプリやサイトの更新記録です。</p>
+    <div class="article-list" id="article-list" aria-live="polite"></div>
+    <article class="article-view" id="article-view">
+      <button class="article-back" id="article-back" type="button">← 日記一覧へ</button>
+      <time class="article-date" id="article-date"></time>
+      <h1 id="article-title"></h1>
+      <div id="article-body"></div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="index.html">Tok.DoTのブログ</a>
+      <span>日々を楽しく、ちょっと便利に。</span>
+      <button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">OFUSEで応援</button>
+      <span>Take Your Step.</span>
+    </div>
+  </footer>
+
+  <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
+    <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
+    <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
+    <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
+    <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。支援は任意です。</p>
+    <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
+  </dialog>
+
+  <script>
+    const list = document.getElementById("article-list");
+    const view = document.getElementById("article-view");
+    const title = document.getElementById("article-title");
+    const date = document.getElementById("article-date");
+    const body = document.getElementById("article-body");
+    let articles = [];
+
+    function escapeHtml(value = "") {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function showList() {
+      view.classList.remove("is-open");
+      list.style.display = "grid";
+      history.replaceState(null, "", location.pathname);
+    }
+
+    async function openArticle(article) {
+      list.style.display = "none";
+      view.classList.add("is-open");
+      title.textContent = article.title;
+      date.textContent = article.date;
+      date.setAttribute("datetime", article.date);
+      body.innerHTML = "<p>読み込んでいます。</p>";
+
+      try {
+        const response = await fetch(article.file);
+        if (!response.ok) throw new Error("article not found");
+        const text = await response.text();
+        body.innerHTML = text
+          .trim()
+          .split(/\n\s*\n/)
+          .filter(Boolean)
+          .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
+          .join("");
+      } catch {
+        body.innerHTML = '<p class="error">記事を読み込めませんでした。ファイル名と一覧への登録を確認してください。</p>';
+      }
+
+      history.replaceState(null, "", `#${encodeURIComponent(article.file)}`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadArticles() {
+      try {
+        const response = await fetch("articles.json");
+        if (!response.ok) throw new Error("article list not found");
+        articles = await response.json();
+        articles.sort((a, b) => b.date.localeCompare(a.date));
+        list.innerHTML = articles.map(article => `
+          <button class="article-card" type="button" data-file="${escapeHtml(article.file)}">
+            <time class="article-date" datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time>
+            <h2>${escapeHtml(article.title)}</h2>
+            <p>${escapeHtml(article.summary || "")}</p>
+          </button>
+        `).join("");
+
+        list.querySelectorAll(".article-card").forEach(button => {
+          button.addEventListener("click", () => {
+            const article = articles.find(item => item.file === button.dataset.file);
+            if (article) openArticle(article);
+          });
+        });
+
+        const hashFile = decodeURIComponent(location.hash.slice(1));
+        const hashArticle = articles.find(article => article.file === hashFile);
+        if (hashArticle) openArticle(hashArticle);
+      } catch {
+        list.innerHTML = '<div class="error">記事一覧を読み込めませんでした。articles.jsonを確認してください。</div>';
+      }
+    }
+
+    document.getElementById("article-back").addEventListener("click", showList);
+    loadArticles();
+  </script>
+  <script src="../assets/fixed-bars.js" defer></script>
+  <script src="../assets/ofuse-modal.js" defer></script>
+</body>
+</html>

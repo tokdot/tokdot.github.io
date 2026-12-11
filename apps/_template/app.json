@@ -1,0 +1,31 @@
+{
+  "id": "my-app",
+  "name": "アプリ名を入力",
+  "nameFont": "Kosugi Maru",
+  "theme": "default",
+  "concept": "短いコンセプト文を入力してください。",
+  "brandName": "",
+  "brandTagline": "",
+  "developer": "個人開発",
+  "category": "カテゴリ",
+  "kind": "アプリの種類",
+  "tagline": "短いキャッチコピー",
+  "summary": "一覧に表示する短い紹介文を入力してください。",
+  "description": "アプリの特徴や使い方を紹介してください。公開先や機能が確定している情報だけを記載します。",
+  "icon": "assets/icon.svg",
+  "screenshots": [
+    {
+      "src": "assets/preview-01.svg",
+      "alt": "アプリ画面のイメージ",
+      "caption": "アプリ画面"
+    }
+  ],
+  "features": [
+    {
+      "title": "機能名",
+      "description": "機能の説明"
+    }
+  ],
+  "notes": [],
+  "links": []
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="description" content="個人開発アプリの詳細紹介ページ。">
+  <title>アプリ詳細 — Tok.DoT</title>
+  <style>
+    :root{--bg:#f6f7f5;--surface:#fff;--ink:#202522;--muted:#737a73;--green:#28513e;--soft:#e7efe9;--line:#e4e8e2;--shadow:0 2px 10px #26372a0a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.7}a{color:inherit}.topbar{height:68px;background:#ffffffed;border-bottom:1px solid var(--line)}.top-inner{width:min(1050px,calc(100% - 40px));height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-size:14px;font-weight:800}.brand-mark{width:31px;height:31px;border-radius:11px;background:var(--green);color:#d8f36a;display:grid;place-items:center;font-family:Georgia,serif;font-style:italic;font-size:18px}.back-link{color:#647064;font-size:11px;text-decoration:none}.back-link:hover{color:var(--green)}main{width:min(900px,calc(100% - 40px));margin:0 auto;padding:27px 0 66px}.breadcrumb{font-size:10px;color:#879087;margin:0 0 18px}.breadcrumb a{text-decoration:none}.app-summary{padding:27px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);display:grid;grid-template-columns:94px minmax(0,1fr) auto;align-items:center;gap:19px}.app-icon{width:94px;height:94px;border-radius:22px;object-fit:cover;background:#edf1eb}.app-heading h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.055em;line-height:1.25;margin:0 0 5px;overflow-wrap:anywhere}.developer{font-size:11px;color:#737c73}.kind{font-size:10px;color:#647164;margin-top:7px}.actions{display:flex;align-items:center;gap:8px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border-radius:99px;text-decoration:none;font-size:10px;font-weight:750;white-space:nowrap}.action.primary{background:var(--green);color:#fff}.action.primary:hover{background:#1d402f}.action.secondary{background:var(--soft);color:var(--green)}.app-facts{display:flex;align-items:stretch;margin:20px 0 0;padding:19px 22px;background:#fff;border:1px solid var(--line);border-radius:16px}.fact{flex:1;padding:0 15px;border-right:1px solid var(--line)}.fact:first-child{padding-left:0}.fact:last-child{border:0}.fact strong{display:block;font-size:11px;font-weight:750}.fact span{display:block;color:#879087;font-size:9px;margin-top:3px}.section{margin-top:30px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.section-title h2{font-size:16px;letter-spacing:-.03em;margin:0}.section-title span{font-size:9px;color:#8b9289}.gallery{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px}.gallery figure{flex:0 0 min(285px,72vw);margin:0;scroll-snap-align:start}.gallery img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:15px;border:1px solid var(--line);background:#eef1ec}.gallery figcaption{font-size:9px;color:#808980;margin:7px 2px 0}.about{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px}.about p{font-size:12px;line-height:2;color:#5e675f;white-space:pre-line;margin:0}.link-list{display:flex;flex-wrap:wrap;gap:9px}.link-list:empty{display:none}.link-note{padding:13px 16px;border-radius:12px;background:#edf1eb;color:#697469;font-size:10px}.footer{border-top:1px solid var(--line);background:#fff}.footer-inner{width:min(1050px,calc(100% - 40px));min-height:54px;margin:auto;display:flex;align-items:center;justify-content:space-between;color:#899087;font-size:9px}.footer-brand{color:#485348;font-weight:800;letter-spacing:.1em}.error{padding:40px 25px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:18px;color:var(--muted);font-size:12px}.error strong{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+    body{padding-top:calc(var(--fixed-header-height,68px) + env(safe-area-inset-top,0px));padding-bottom:var(--fixed-footer-height,54px)}
+    .topbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5}
+    .footer{position:fixed;bottom:0;left:0;right:0;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+    @media(max-width:650px){body{padding-top:calc(var(--fixed-header-height,60px) + env(safe-area-inset-top,0px));padding-bottom:var(--fixed-footer-height,54px)}.topbar{height:60px}.top-inner{width:calc(100% - 30px)}main{width:calc(100% - 30px);padding-top:20px}.app-summary{padding:18px;grid-template-columns:67px minmax(0,1fr);gap:13px;border-radius:17px}.app-icon{width:67px;height:67px;border-radius:17px}.app-heading h1{font-size:21px}.actions{grid-column:1/-1}.action{flex:1}.app-facts{margin-top:12px;padding:14px 12px}.fact{padding:0 9px}.fact strong{font-size:10px}.fact span{font-size:8px}.section{margin-top:23px}.section-title h2{font-size:15px}.footer-inner{width:calc(100% - 30px)}.footer-inner span:last-child{display:none}}
+    .tagline{font-size:12px;font-weight:700;color:var(--green);line-height:1.6;margin:4px 0}.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.feature-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px}.feature-card h3{font-size:12px;margin:0 0 6px;color:#334337}.feature-card p{font-size:11px;line-height:1.85;color:#697269;margin:0}.notes{display:grid;gap:8px}.note{background:#f1f2ec;border-radius:12px;padding:13px 16px;color:#697064;font-size:10px;line-height:1.8}
+    @media(max-width:650px){.feature-grid{grid-template-columns:1fr;gap:8px}.feature-card{padding:15px}.tagline{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+  <style>
+    .kind,.fact strong{white-space:pre-line}
+    .gallery figcaption:empty{display:none}
+    .gallery figure{flex-basis:min(142.5px,36vw)}
+    .gallery img{aspect-ratio:4/5;object-fit:contain}
+    .app-summary{position:relative;isolation:isolate;overflow:hidden;min-height:164px}
+    .app-summary::after{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-70px;top:-105px;border-radius:50%;opacity:.13}
+    .app-heading{min-width:0}
+    .app-summary .app-heading h1{font-size:clamp(26px,4.5vw,34px)}
+    @media(max-width:650px){.app-summary .app-heading h1{font-size:24px}}
+    .brand-concept{white-space:pre-line;margin:14px 0 0;font-size:11px;line-height:1.8;color:var(--muted)}
+    .maker-lockup{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 7px}
+    .maker-brand-name{font-family:"BBH Hegarty",sans-serif;font-size:22px;line-height:1;color:#222;letter-spacing:-.01em}
+    .maker-dot-accent{color:#ff8c00}
+    .maker-brand-tagline{margin:4px 0 0 7px;font-family:"Comfortaa",sans-serif;font-size:10px;letter-spacing:0;color:#777}
+    .app-summary[data-theme="smash"]{--app-accent:#d9f36a;--app-ink:#fff;background:linear-gradient(125deg,#117542,#1a5b38 70%,#214a34);border-color:#24643d;color:var(--app-ink)}
+    .app-summary[data-theme="smash"]::after{background:#d9f36a;opacity:.22}
+    .app-summary[data-theme="smash"] .app-icon{border:2px solid #ffffff40;box-shadow:0 8px 22px #001b0c55}
+    .app-summary[data-theme="smash"] .developer,.app-summary[data-theme="smash"] .kind{color:#d8e5d7}
+    .app-summary[data-theme="smash"] .tagline{color:var(--app-accent)}
+    .app-summary[data-theme="smash"] .brand-concept{color:#e4eee4}
+    .app-summary[data-theme="smash"] .action.primary{background:var(--app-accent);color:#173820}
+    .app-summary[data-theme="smash"] .action.secondary{background:#ffffff20;color:#fff}
+    .app-summary[data-theme="double-bite"]{--app-accent:#b85d45;background:linear-gradient(130deg,#fffaf2,#f2e7d8);border-color:#e7d6c3;color:#39342f}
+    .app-summary[data-theme="double-bite"]::after{background:#b85d45;opacity:.12}
+    .app-summary[data-theme="double-bite"] .app-icon{border:2px solid #fff;box-shadow:0 8px 22px #6f493022}
+    .app-summary[data-theme="double-bite"] .tagline{color:var(--app-accent)}
+    .app-summary[data-theme="double-bite"] .brand-concept{color:#64594f}
+    .app-summary[data-theme="double-bite"] .action.primary{background:var(--app-accent);color:#fff}
+    .app-summary[data-theme="double-bite"] .action.secondary{background:#ead8c9;color:#794938}
+    #content[data-theme="smash"] .section-title h2{color:#215634}
+    #content[data-theme="smash"] .feature-card{border-top:3px solid #8eae45}
+    #content[data-theme="double-bite"] .section-title h2{color:#8f4e3d}
+    #content[data-theme="double-bite"] .feature-card{border-top:3px solid #c27a60}
+    @media(max-width:650px){.app-summary{min-height:0}.app-summary::after{width:150px;height:150px;right:-65px;top:-78px}.brand-concept{margin-top:10px;font-size:10px}.maker-brand-name{font-size:19px}}
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=BBH+Hegarty&amp;family=Comfortaa:wght@300..700&amp;family=Kosugi+Maru&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=RocknRoll+One&amp;family=Rubik+Doodle+Shadow&amp;family=Saira:ital,wght@0,100..900;1,100..900&amp;family=Seymour+One&amp;family=Yuji+Boku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="../assets/site-fonts.css">
+  <link rel="stylesheet" href="../assets/site-interactions.css">
+</head>
+<body>
+  <header class="topbar"><div class="top-inner"><a class="brand" href="../index.html"><img class="brand-icon" src="smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="../index.html">← アプリ一覧へ</a></div></header>
+  <main id="content"><p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>アプリ情報を読み込んでいます</strong>少々お待ちください。</div></main>
+  <footer class="footer"><div class="footer-inner"><a class="footer-brand" href="../blog/index.html" style="text-decoration:none">Tok.DoTのブログ</a><span>日々を楽しく、ちょっと便利に。</span><button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">OFUSEで応援</button><span>Take Your Step.</span></div></footer>
+  <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
+    <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
+    <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
+    <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
+    <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。支援は任意です。</p>
+    <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
+  </dialog>
+  <script>
+    const appId=new URLSearchParams(location.search).get('id');
+    const content=document.getElementById('content');
+    const assetPath=path=>new URL(`./${appId}/${path}`,location.href).href;
+    function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+    function appNameClass(app){return app.nameFont==='Alfa Slab One'?'app-name-alfa':app.nameFont==='Rubik Doodle Shadow'?'app-name-rubik':'app-name-kosugi'}
+    function appNameHtml(app){return app.id==='smash'?'Smash<span class="smash-exclamations">!!!!</span>':escapeHtml(app.name)}
+    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
+    function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html">アプリ一覧へ戻る</a></p></div>`}
+    function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>`<article class="feature-card"><h3>${escapeHtml(feature.title||'')}</h3><p>${escapeHtml(feature.description||'')}</p></article>`).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.kind||'アプリ')}</div>${concept}</div><div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div>${screenshots?`<section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div><div class="gallery">${screenshots}</div></section>`:''}<section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${features.length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`}
+    loadApp();
+  </script>
+  <script src="../assets/fixed-bars.js" defer></script>
+  <script src="../assets/ofuse-modal.js" defer></script>
+</body>
+</html>

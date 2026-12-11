@@ -1,0 +1,104 @@
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:active,
+button:active {
+  opacity: 0.78;
+}
+
+.ofuse-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #899087;
+  font: inherit;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.ofuse-trigger:hover {
+  color: #485348;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ofuse-trigger:focus-visible,
+.ofuse-dialog-close:focus-visible,
+.ofuse-dialog-link:focus-visible {
+  outline: 2px solid #28513e;
+  outline-offset: 3px;
+}
+
+.ofuse-dialog {
+  position: relative;
+  width: min(420px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  padding: 30px 24px 24px;
+  border: 1px solid #e4e8e2;
+  border-radius: 18px;
+  background: #fff;
+  color: #202522;
+  box-shadow: 0 12px 40px #26372a30;
+  text-align: center;
+}
+
+.ofuse-dialog::backdrop {
+  background: #16211973;
+  backdrop-filter: blur(2px);
+}
+
+.ofuse-dialog h2 {
+  margin: 0 18px 12px;
+  font-size: 18px;
+}
+
+.ofuse-dialog p {
+  margin: 0 0 20px;
+  color: #5e675f;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.ofuse-dialog .ofuse-dialog-note {
+  margin: -10px 0 18px;
+  color: #899087;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.ofuse-dialog-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: #28513e;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.ofuse-dialog-link:hover {
+  background: #1d402f;
+}
+
+.ofuse-dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #737a73;
+  font-size: 22px;
+}
+
+.ofuse-dialog-close:hover {
+  background: #f0f2ef;
+}

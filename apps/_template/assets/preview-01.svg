@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" rx="28" fill="#edf1eb"/>
+  <rect x="254" y="28" width="292" height="444" rx="34" fill="#202522"/>
+  <rect x="267" y="42" width="266" height="416" rx="25" fill="#fff"/>
+  <rect x="355" y="51" width="90" height="8" rx="4" fill="#d9ded8"/>
+  <text x="400" y="117" fill="#28513e" font-family="sans-serif" font-size="18" text-anchor="middle">アプリ画面</text>
+  <rect x="293" y="145" width="214" height="220" rx="16" fill="#f2f5f1"/>
+  <text x="400" y="255" fill="#6d786c" font-family="sans-serif" font-size="22" text-anchor="middle">画像を差し替え</text>
+  <text x="400" y="397" fill="#899187" font-family="sans-serif" font-size="14" text-anchor="middle">preview-01.svg</text>
+</svg>
