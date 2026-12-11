@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f7f5">
-  <meta name="description" content="Tok.DoTの開発日記。">
-  <title>開発日記 — Tok.DoT</title>
+  <meta name="description" content="アプリづくりのことや、日々の気づきを綴ります。">
+  <title>Tok.DoTのひとりごと — Tok.DoT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BBH+Hegarty&amp;family=Comfortaa:wght@300..700&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=Saira:ital,wght@0,100..900;1,100..900&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
@@ -21,7 +21,9 @@
     .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-size:14px;font-weight:800}
     .back-link{font-size:11px;color:#667166;text-decoration:none}
     main{width:min(760px,calc(100% - 40px));margin:auto;padding:34px 0 40px}
-    .page-title{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;letter-spacing:-.03em}
+    .page-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;letter-spacing:-.03em}
+    .blog-title-name{font-family:"BBH Hegarty",sans-serif;font-size:inherit;font-weight:400;line-height:1;letter-spacing:-.01em;color:#222}
+    .blog-title-suffix{font-family:var(--font-body);font-size:.46em;font-weight:500;line-height:1.2;letter-spacing:0;color:#777}
     .page-lead{margin:8px 0 26px;color:#697269;font-size:12px}
     .article-list{display:grid;gap:12px}
     .article-card{width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px 20px;cursor:pointer;color:var(--ink)}
@@ -46,6 +48,14 @@
       .article-view{padding:18px}
       .footer-inner span:last-child{display:none}
     }
+    .back-link{font-size:13px}
+    .page-lead{font-size:14px}
+    .article-date{font-size:12px}
+    .article-card p{font-size:14px}
+    .article-view p{font-size:16px}
+    .article-back{font-size:13px}
+    .error{font-size:14px}
+    .footer-inner{font-size:11px}
   </style>
 </head>
 <body>
@@ -57,8 +67,8 @@
   </header>
 
   <main>
-    <h1 class="page-title">開発日記</h1>
-    <p class="page-lead">アプリやサイトの更新記録です。</p>
+    <h1 class="page-title"><span class="blog-title-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="blog-title-suffix">のひとりごと</span></h1>
+    <p class="page-lead">アプリづくりのことや、日々の気づきを綴ります。</p>
     <div class="article-list" id="article-list" aria-live="polite"></div>
     <article class="article-view" id="article-view">
       <button class="article-back" id="article-back" type="button">← 日記一覧へ</button>
@@ -81,7 +91,7 @@
     <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
     <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
     <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
-    <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。支援は任意です。</p>
+    <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。<br>支援は任意です。</p>
     <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
   </dialog>
 

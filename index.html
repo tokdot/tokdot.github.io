@@ -714,6 +714,30 @@
           animation-duration: 0.01ms !important;
         }
       }
+
+      .search input { font-size: 15px; }
+      .side-note { font-size: 12px; }
+      .side-note strong { font-size: 13px; }
+      .eyebrow { font-size: 10px; }
+      .intro p { font-size: 14px; }
+      .section-bar span { font-size: 12px; }
+      .filter { font-size: 12px; }
+      .developer { font-size: 11px; }
+      .card-category { font-size: 10px; }
+      .card-desc { font-size: 13px; }
+      .maker-tag { font-size: 10px; }
+      .detail-button { font-size: 12px; }
+      .empty { font-size: 14px; }
+      .maker-banner strong { font-size: 12px; }
+      .maker-banner p,
+      .maker-link { font-size: 12px; }
+      .footer-inner { font-size: 11px; }
+
+      @media (max-width: 680px) {
+        .search input { font-size: 14px; }
+        .intro p { font-size: 13px; }
+        .filter { font-size: 12px; }
+      }
     </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -804,7 +828,7 @@
       <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
       <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
       <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
-      <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。支援は任意です。</p>
+      <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。<br>支援は任意です。</p>
       <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
     </dialog>
 
@@ -889,7 +913,7 @@
                 <img class="app-icon" src="apps/${app.id}/${app.icon}" alt="${app.name} アイコン">
                 <div class="app-heading">
                   <h3 class="${appNameClass(app)}">${appNameHtml(app)}</h3>
-                  <div class="developer">${app.developer} · ${app.kind}</div>
+                  <div class="developer">${app.developer}<br>${app.kind}</div>
                 </div>
                 <img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面">
               </div>
