@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f7f5">
   <meta name="description" content="アプリづくりのことや、日々の気づきを綴ります。">
-  <title>Tok.DoTのひとりごと — Tok.DoT</title>
+  <title>Tok.DoT 開発ノート</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BBH+Hegarty&amp;family=Comfortaa:wght@300..700&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=Saira:ital,wght@0,100..900;1,100..900&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
@@ -67,7 +67,7 @@
   </header>
 
   <main>
-    <h1 class="page-title"><span class="blog-title-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="blog-title-suffix">のひとりごと</span></h1>
+    <h1 class="page-title"><span class="blog-title-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="blog-title-suffix">開発ノート</span></h1>
     <p class="page-lead">アプリづくりのことや、日々の気づきを綴ります。</p>
     <div class="article-list" id="article-list" aria-live="polite"></div>
     <article class="article-view" id="article-view">
@@ -80,7 +80,7 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <a class="footer-brand" href="index.html">Tok.DoTのブログ</a>
+      <a class="footer-brand" href="index.html">開発ノート</a>
       <span>日々を楽しく、ちょっと便利に。</span>
       <button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">OFUSEで応援</button>
       <span>Take Your Step.</span>
@@ -127,14 +127,18 @@
         const response = await fetch(article.file);
         if (!response.ok) throw new Error("article not found");
         const text = await response.text();
-        body.innerHTML = text
+        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+        if (lines[0] !== "---") throw new Error("article metadata missing");
+        const metadataEnd = lines.indexOf("---", 1);
+        if (metadataEnd < 0) throw new Error("article metadata is incomplete");
+        body.innerHTML = lines.slice(metadataEnd + 1).join("\n")
           .trim()
           .split(/\n\s*\n/)
           .filter(Boolean)
           .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
           .join("");
       } catch {
-        body.innerHTML = '<p class="error">記事を読み込めませんでした。ファイル名と一覧への登録を確認してください。</p>';
+        body.innerHTML = '<p class="error">記事を読み込めませんでした。ファイル名と先頭のメタデータを確認してください。</p>';
       }
 
       history.replaceState(null, "", `#${encodeURIComponent(article.file)}`);
