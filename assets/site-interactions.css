@@ -36,6 +36,7 @@ button:active {
 
 .ofuse-trigger:focus-visible,
 .ofuse-dialog-close:focus-visible,
+.app-launch-dialog-close:focus-visible,
 .ofuse-dialog-link:focus-visible {
   outline: 2px solid #28513e;
   outline-offset: 3px;
@@ -78,6 +79,13 @@ button:active {
   line-height: 1.7;
 }
 
+.ofuse-dialog .ofuse-dialog-disclosure {
+  margin: 14px 0 0;
+  color: #899087;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
 .ofuse-dialog-link {
   display: inline-flex;
   align-items: center;
@@ -96,7 +104,8 @@ button:active {
   background: #1d402f;
 }
 
-.ofuse-dialog-close {
+.ofuse-dialog-close,
+.app-launch-dialog-close {
   position: absolute;
   top: 8px;
   right: 10px;
@@ -109,6 +118,7 @@ button:active {
   font-size: 22px;
 }
 
-.ofuse-dialog-close:hover {
+.ofuse-dialog-close:hover,
+.app-launch-dialog-close:hover {
   background: #f0f2ef;
 }

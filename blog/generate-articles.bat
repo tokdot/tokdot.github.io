@@ -6,6 +6,7 @@ if errorlevel 1 goto failed
 
 echo.
 echo Article list generated successfully.
+echo Heading markers: # major, ## medium, ### small. Separate headings with blank lines.
 pause
 exit /b 0
 

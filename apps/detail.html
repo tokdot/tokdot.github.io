@@ -26,6 +26,7 @@
     .app-summary::after{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-70px;top:-105px;border-radius:50%;opacity:.13}
     .app-heading{min-width:0}
     .app-summary .app-heading h1{font-size:clamp(26px,4.5vw,34px)}
+    .app-summary .app-heading h1::after{content:"";display:block;width:28px;height:2px;margin-top:6px;border-radius:2px;background:var(--app-accent,var(--green));opacity:.8}
     @media(max-width:650px){.app-summary .app-heading h1{font-size:24px}}
     .brand-concept{white-space:pre-line;margin:14px 0 0;font-size:11px;line-height:1.8;color:var(--muted)}
     .maker-lockup{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 7px}
@@ -118,6 +119,11 @@
       line-height:1;
     }
     .image-lightbox-close:hover{background:#e4e8e2}
+    .app-launch-dialog-actions{display:grid;gap:10px}
+    .app-launch-dialog-actions .ofuse-dialog-link{width:100%;text-align:center}
+    .app-launch-dialog-cancel{min-height:42px;padding:0 12px;border:1px solid #e4e8e2;border-radius:99px;background:#f6f7f5;color:#485348;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+    .app-launch-dialog-cancel:hover{background:#e7efe9}
+    .app-launch-dialog-cancel:focus-visible{outline:2px solid #28513e;outline-offset:3px}
     @media(max-width:650px){
       .fact strong{font-size:12px}
       .fact span{font-size:10px}
@@ -134,13 +140,23 @@
 <body>
   <header class="topbar"><div class="top-inner"><a class="brand" href="../index.html"><img class="brand-icon" src="smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="../index.html">← アプリ一覧へ</a></div></header>
   <main id="content"><p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>アプリ情報を読み込んでいます</strong>少々お待ちください。</div></main>
-  <footer class="footer"><div class="footer-inner"><a class="footer-brand" href="../blog/index.html" style="text-decoration:none">開発ノート</a><span>日々を楽しく、ちょっと便利に。</span><button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">OFUSEで応援</button><span>Take Your Step.</span></div></footer>
+  <footer class="footer"><div class="footer-inner"><a class="footer-brand" href="../blog/index.html" style="text-decoration:none">開発ノート</a><span>© 2026 Tok.DoT</span><button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">感想・応援はこちら</button></div></footer>
   <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
     <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
     <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
     <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
     <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。<br>支援は任意です。</p>
     <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
+    <p class="ofuse-dialog-disclosure">※感想・応援の送信には、外部の応援・支援サービス「OFUSE」を利用しています。</p>
+  </dialog>
+  <dialog class="ofuse-dialog app-launch-dialog" id="app-launch-dialog" aria-labelledby="app-launch-dialog-title">
+    <button class="app-launch-dialog-close" type="button" aria-label="閉じる">×</button>
+    <h2 id="app-launch-dialog-title">アプリはインストール済みですか？</h2>
+    <p>インストール済みの場合は「開かない」を選び、ホーム画面のアイコンから起動してください。</p>
+    <div class="app-launch-dialog-actions">
+      <button class="app-launch-dialog-cancel" type="button">インストール済みなので開かない</button>
+      <a class="ofuse-dialog-link" id="app-launch-open" target="_blank" rel="noopener noreferrer">アプリサイトを開く ↗</a>
+    </div>
   </dialog>
   <dialog class="image-lightbox" id="image-lightbox" aria-label="画像の拡大表示">
     <button class="image-lightbox-close" type="button" aria-label="閉じる">×</button>
@@ -151,6 +167,8 @@
     const content=document.getElementById('content');
     const imageLightbox=document.getElementById('image-lightbox');
     const imageLightboxImage=imageLightbox.querySelector('img');
+    const appLaunchDialog=document.getElementById('app-launch-dialog');
+    const appLaunchOpen=document.getElementById('app-launch-open');
     const assetPath=path=>new URL(`./${appId}/${path}`,location.href).href;
     function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
     function appNameClass(app){return app.nameFont==='Alfa Slab One'?'app-name-alfa':app.nameFont==='Rubik Doodle Shadow'?'app-name-rubik':'app-name-kosugi'}
@@ -158,7 +176,11 @@
     async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
     function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html">アプリ一覧へ戻る</a></p></div>`}
     function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>`<article class="feature-card"><h3>${escapeHtml(feature.title||'')}</h3><p>${escapeHtml(feature.description||'')}</p></article>`).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.kind||'アプリ')}</div>${concept}</div><div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div>${screenshots?`<section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div><div class="gallery">${screenshots}</div></section>`:''}<section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${features.length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`}
-    content.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const trigger=event.target.closest('.gallery-image');if(!trigger)return;const image=trigger.querySelector('img');if(!image)return;imageLightboxImage.src=image.currentSrc||image.src;imageLightboxImage.alt=image.alt;imageLightbox.showModal()});
+    content.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const appLink=event.target.closest('.app-summary .actions a.action.primary');if(appLink&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();appLaunchOpen.href=appLink.href;appLaunchDialog.showModal();return}const trigger=event.target.closest('.gallery-image');if(!trigger)return;const image=trigger.querySelector('img');if(!image)return;imageLightboxImage.src=image.currentSrc||image.src;imageLightboxImage.alt=image.alt;imageLightbox.showModal()});
+    document.querySelector('.app-launch-dialog-cancel').addEventListener('click',()=>appLaunchDialog.close());
+    document.querySelector('.app-launch-dialog-close').addEventListener('click',()=>appLaunchDialog.close());
+    appLaunchDialog.addEventListener('click',event=>{if(event.target===appLaunchDialog)appLaunchDialog.close()});
+    appLaunchOpen.addEventListener('click',()=>appLaunchDialog.close());
     document.querySelector('.image-lightbox-close').addEventListener('click',()=>imageLightbox.close());
     imageLightbox.addEventListener('click',event=>{if(event.target===imageLightbox)imageLightbox.close()});
     imageLightbox.addEventListener('close',()=>{imageLightboxImage.removeAttribute('src');imageLightboxImage.alt=''});

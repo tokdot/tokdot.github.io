@@ -62,6 +62,22 @@ try {
             throw "$($file.Name): article body is empty."
         }
 
+        $bodyLines = @($lines[($closingIndex + 1)..($lines.Count - 1)])
+        for ($lineIndex = 0; $lineIndex -lt $bodyLines.Count; $lineIndex++) {
+            $bodyLine = [string]$bodyLines[$lineIndex]
+            if ($bodyLine.StartsWith('#')) {
+                if ($bodyLine -notmatch '^#{1,3}\s+\S') {
+                    throw "$($file.Name): headings must use '# ', '## ', or '### ' followed by a title."
+                }
+                if (($lineIndex -gt 0 -and
+                        -not [string]::IsNullOrWhiteSpace([string]$bodyLines[$lineIndex - 1])) -or
+                    ($lineIndex -lt ($bodyLines.Count - 1) -and
+                        -not [string]::IsNullOrWhiteSpace([string]$bodyLines[$lineIndex + 1]))) {
+                    throw "$($file.Name): add a blank line before and after each heading."
+                }
+            }
+        }
+
         $articles += [PSCustomObject]@{
             date    = $dateValue
             title   = [string]$metadata.title
