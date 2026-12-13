@@ -18,6 +18,16 @@ button:active {
   white-space: nowrap;
 }
 
+.footer-brand,
+.footer-inner > span:nth-child(2),
+.footer-inner .ofuse-trigger {
+  color: #485348;
+  font-family: var(--font-rounded);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
 .ofuse-trigger:hover {
   color: #485348;
   text-decoration: underline;

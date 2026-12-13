@@ -128,10 +128,13 @@
         if (!response.ok) throw new Error("article not found");
         const text = await response.text();
         const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-        if (lines[0] !== "---") throw new Error("article metadata missing");
-        const metadataEnd = lines.indexOf("---", 1);
-        if (metadataEnd < 0) throw new Error("article metadata is incomplete");
-        body.innerHTML = lines.slice(metadataEnd + 1).join("\n")
+        let contentLines = lines;
+        if (lines[0] === "---") {
+          const metadataEnd = lines.indexOf("---", 1);
+          if (metadataEnd < 0) throw new Error("article metadata is incomplete");
+          contentLines = lines.slice(metadataEnd + 1);
+        }
+        body.innerHTML = contentLines.join("\n")
           .trim()
           .split(/\n\s*\n/)
           .filter(Boolean)
