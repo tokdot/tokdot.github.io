@@ -217,7 +217,7 @@
         display: block;
         width: 100%;
         text-align: right;
-        transform: translateX(1.87em);
+        transform: translateX(2.87em);
       }
 
       .intro p {
@@ -301,11 +301,16 @@
         box-shadow: 0 8px 24px #26372a10;
       }
 
-      .card-preview {
+      .card-preview-link {
         display: block;
         width: 108px;
-        aspect-ratio: 4 / 3;
         flex: none;
+      }
+
+      .card-preview {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
         object-fit: contain;
         background: #f1f2ef;
         border: 1px solid var(--line);
@@ -434,12 +439,15 @@
         padding: 19px 21px;
         border-radius: 16px;
         background: #e9eee7;
-        display: flex;
-        align-items: center;
-        gap: 14px;
+        display: grid;
+        grid-template-columns: 39px minmax(0, 1fr);
+        align-items: start;
+        column-gap: 14px;
+        row-gap: 8px;
       }
 
       .maker-stamp {
+        grid-row: 1 / span 2;
         width: 39px;
         height: 39px;
         border-radius: 13px;
@@ -459,6 +467,10 @@
         margin-bottom: 2px;
       }
 
+      .maker-banner > div {
+        grid-column: 2;
+      }
+
       .maker-banner p {
         font-size: 10px;
         color: #737c72;
@@ -466,8 +478,8 @@
       }
 
       .maker-link {
-        margin-left: auto;
-        flex: none;
+        grid-column: 2;
+        justify-self: start;
         text-decoration: none;
         color: var(--green);
         font-size: 10px;
@@ -677,7 +689,15 @@
 
         .maker-banner {
           margin-top: 20px;
-          padding: 16px;
+          padding: 12px 8px;
+          grid-template-columns: 31px minmax(0, 1fr);
+          column-gap: 8px;
+        }
+
+        .maker-stamp {
+          width: 31px;
+          height: 31px;
+          border-radius: 10px;
         }
 
         .footer-inner {
@@ -727,6 +747,48 @@
         .intro p { font-size: 13px; }
         .filter { font-size: 12px; }
       }
+
+      .search input,
+      .side-note,
+      .side-note strong,
+      .eyebrow,
+      .intro p,
+      .section-bar h2,
+      .section-bar span,
+      .filter,
+      .developer,
+      .card-category,
+      .card-desc,
+      .maker-tag,
+      .detail-button,
+      .empty,
+      .maker-banner strong,
+      .maker-banner p,
+      .maker-link,
+      .footer-inner {
+        font-size: 16px;
+      }
+
+      .side-note,
+      .side-note strong,
+      .eyebrow,
+      .intro p,
+      .section-bar h2,
+      .section-bar span,
+      .filter,
+      .developer,
+      .card-category,
+      .card-desc,
+      .empty,
+      .maker-banner strong,
+      .maker-banner p,
+      .footer-inner {
+        color: #000;
+      }
+
+      .maker-tag {
+        color: #737a73;
+      }
     </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -741,7 +803,7 @@
       <!-- ヘッダー：ブランドとアプリ検索 -->
       <header class="topbar">
         <div class="top-inner">
-          <a class="brand" href="#top">
+          <a class="brand" href="index.html">
             <img class="brand-icon" src="apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン">
             <span class="brand-lockup">
               <span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span>
@@ -794,7 +856,7 @@
           <aside class="maker-banner">
             <img class="maker-stamp" src="apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン">
             <div>
-              <strong>一人のユーザーであり続ける。<br>自分が使いたいと思う<br>アプリを、ひとつずつ。</strong>
+              <strong>一人のユーザーであり続ける。<br>自分が使いたいと思うアプリを、<br>ひとつずつ。</strong>
               <p>これからも更新を続けていきます。気になるアプリを見つけてもらえたらうれしいです。</p>
             </div>
             <a class="maker-link" href="about.html">つくり手について →</a>
@@ -816,7 +878,7 @@
       <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
       <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
       <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
-      <p class="ofuse-dialog-note">※メッセージのみの場合は200文字以内です。<br>支援は任意です。</p>
+      <p class="ofuse-dialog-note">※メッセージのみは200文字以内です。<br>支援は任意です。</p>
       <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
       <p class="ofuse-dialog-disclosure">※感想・応援の送信には、外部の応援・支援サービス「OFUSE」を利用しています。</p>
     </dialog>
@@ -904,7 +966,7 @@
                   <h3 class="${appNameClass(app)}">${appNameHtml(app)}</h3>
                   <div class="developer">${app.developer}<br>${app.kind}</div>
                 </div>
-                <img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面">
+                <a class="card-preview-link" href="apps/detail.html?id=${encodeURIComponent(app.id)}"><img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面"></a>
               </div>
               <div class="card-category">${app.category} · ${app.kind}</div>
               <p class="card-desc">${app.summary}</p>

@@ -21,11 +21,26 @@ button:active {
 .footer-brand,
 .footer-inner > span:nth-child(2),
 .footer-inner .ofuse-trigger {
-  color: #485348;
+  color: #222;
   font-family: var(--font-rounded);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.1em;
+}
+
+.footer-brand {
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .footer-inner > span:nth-child(2) {
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+
+  .footer-inner .ofuse-trigger {
+    letter-spacing: -0.15em;
+  }
 }
 
 .ofuse-trigger:hover {
@@ -67,22 +82,22 @@ button:active {
 
 .ofuse-dialog p {
   margin: 0 0 20px;
-  color: #5e675f;
-  font-size: 14px;
+  color: #000;
+  font-size: 16px;
   line-height: 1.9;
 }
 
 .ofuse-dialog .ofuse-dialog-note {
   margin: -10px 0 18px;
-  color: #899087;
-  font-size: 12px;
+  color: #333;
+  font-size: 16px;
   line-height: 1.7;
 }
 
 .ofuse-dialog .ofuse-dialog-disclosure {
   margin: 14px 0 0;
-  color: #899087;
-  font-size: 12px;
+  color: #333;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -95,7 +110,7 @@ button:active {
   border-radius: 99px;
   background: #28513e;
   color: #fff;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 750;
   text-decoration: none;
 }
