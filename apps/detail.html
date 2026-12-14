@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f7f5">
+  <meta name="application-name" content="Tok.DoT公式サイト">
+  <meta name="apple-mobile-web-app-title" content="Tok.DoT公式サイト">
+  <link rel="icon" type="image/png" sizes="512x512" href="smash/assets/smash-icon-512.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="smash/assets/smash-icon-512.png">
   <meta name="description" content="個人開発アプリの詳細紹介ページ。">
   <title>アプリ詳細 — Tok.DoT</title>
   <style>
@@ -87,6 +91,8 @@
       width:fit-content;
       max-width:90vw;
       max-height:calc(100vh - 24px);
+      max-height:calc(100dvh - 24px);
+      overflow:hidden;
       padding:42px 16px 16px;
       border:1px solid var(--line);
       border-radius:16px;
@@ -99,9 +105,9 @@
     }
     .image-lightbox img{
       display:block;
-      max-width:min(1100px, calc(90vw - 32px));
-      max-height:calc(90vh - 64px);
-      max-height:calc(90dvh - 64px);
+      max-width:min(1100px, calc(90vw - 34px));
+      max-height:calc(100vh - 84px);
+      max-height:calc(100dvh - 84px);
       object-fit:contain;
       border-radius:8px;
     }
@@ -124,21 +130,23 @@
       top:calc(50% + 13px);
       z-index:1;
       display:grid;
-      width:42px;
-      height:42px;
+      width:54px;
+      height:54px;
       padding:0;
       place-items:center;
-      border:1px solid #e4e8e2;
+      border:0;
       border-radius:50%;
-      background:#ffffff80;
-      color:#202522;
-      font-size:30px;
+      background:transparent;
+      color:#b7beb7;
+      font-size:46px;
+      font-weight:300;
       line-height:1;
       cursor:pointer;
     }
     .image-lightbox-prev{left:18px}
     .image-lightbox-next{right:18px}
-    .image-lightbox-nav:hover{background:#f0f2ef}
+    .image-lightbox-nav[hidden]{display:none}
+    .image-lightbox-nav:hover{color:#8e968e}
     .image-lightbox-nav:focus-visible{outline:2px solid #28513e;outline-offset:3px}
     .app-launch-dialog-actions{display:grid;gap:10px}
     .app-launch-dialog-actions .ofuse-dialog-link{width:100%;text-align:center}
