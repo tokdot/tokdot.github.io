@@ -110,6 +110,7 @@
       max-height:calc(100dvh - 84px);
       object-fit:contain;
       border-radius:8px;
+      touch-action:pan-y;
     }
     .image-lightbox-close{
       position:absolute;
@@ -221,6 +222,22 @@
     imageLightboxPrevious.addEventListener('click',()=>showLightboxImage(currentLightboxIndex-1));
     imageLightboxNext.addEventListener('click',()=>showLightboxImage(currentLightboxIndex+1));
     imageLightbox.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();showLightboxImage(currentLightboxIndex-1)}if(event.key==='ArrowRight'){event.preventDefault();showLightboxImage(currentLightboxIndex+1)}});
+    let lightboxTouchStart=null;
+    imageLightboxImage.addEventListener('touchstart',event=>{
+      if(event.touches.length!==1){lightboxTouchStart=null;return}
+      const touch=event.touches[0];
+      lightboxTouchStart={x:touch.clientX,y:touch.clientY};
+    },{passive:true});
+    imageLightboxImage.addEventListener('touchend',event=>{
+      if(!lightboxTouchStart||event.changedTouches.length!==1){lightboxTouchStart=null;return}
+      const touch=event.changedTouches[0];
+      const deltaX=touch.clientX-lightboxTouchStart.x;
+      const deltaY=touch.clientY-lightboxTouchStart.y;
+      lightboxTouchStart=null;
+      if(Math.abs(deltaX)<48||Math.abs(deltaX)<=Math.abs(deltaY)||content.querySelectorAll('.gallery-image').length<2)return;
+      showLightboxImage(currentLightboxIndex+(deltaX<0?1:-1));
+    },{passive:true});
+    imageLightboxImage.addEventListener('touchcancel',()=>{lightboxTouchStart=null},{passive:true});
     imageLightbox.addEventListener('close',()=>{imageLightboxImage.removeAttribute('src');imageLightboxImage.alt='';currentLightboxIndex=0;imageLightboxPrevious.hidden=true;imageLightboxNext.hidden=true});
     loadApp();
   </script>
