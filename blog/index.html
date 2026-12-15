@@ -88,6 +88,7 @@
       <time class="article-date" id="article-date"></time>
       <h1 id="article-title"></h1>
       <div id="article-body"></div>
+      <button class="article-back" id="article-back-bottom" type="button">開発ノート一覧へ</button>
     </article>
   </main>
 
@@ -196,6 +197,7 @@
     }
 
     document.getElementById("article-back").addEventListener("click", showList);
+    document.getElementById("article-back-bottom").addEventListener("click", showList);
     loadArticles();
   </script>
   <script src="../assets/fixed-bars.js" defer></script>

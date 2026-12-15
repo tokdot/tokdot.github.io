@@ -203,6 +203,7 @@
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: #7b8b73;
+        animation: intro-rise 0.5s 0.04s both;
       }
 
       .intro h1 {
@@ -215,6 +216,7 @@
 
       .intro h1 .intro-line-first {
         display: block;
+        animation: intro-rise 0.6s 0.14s both;
       }
 
       .intro h1 .intro-line-second {
@@ -224,10 +226,53 @@
         transform: translateX(2.87em);
       }
 
+      .intro h1 .intro-line-second > span {
+        display: inline-block;
+        position: relative;
+        animation: intro-rise 0.6s 0.3s both;
+      }
+
+      .intro h1 .intro-line-second > span::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -0.12em;
+        width: 100%;
+        height: 2px;
+        border-radius: 999px;
+        background: var(--intro-accent-color, #7b8b73);
+        transform: scaleX(1);
+        transform-origin: right;
+        animation: intro-underline 0.55s 0.85s both;
+      }
+
+      @keyframes intro-rise {
+        from {
+          opacity: 0;
+          transform: translateY(7px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes intro-underline {
+        from {
+          transform: scaleX(0);
+        }
+
+        to {
+          transform: scaleX(1);
+        }
+      }
+
       .intro p {
         font-size: 12px;
         color: var(--muted);
         margin: 0;
+        animation: intro-rise 0.55s 0.42s both;
       }
 
       .section-bar {
@@ -338,6 +383,28 @@
         overflow: hidden;
       }
 
+      .app-icon-group {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .free-label {
+        min-width: 48px;
+        padding: 2px 8px;
+        border: 1px solid #d5e1d7;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: center;
+        white-space: nowrap;
+      }
+
       .app-icon img {
         width: 100%;
         height: 100%;
@@ -360,6 +427,13 @@
       .developer {
         font-size: 10px;
         color: #818981;
+      }
+
+      .card-kind {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        white-space: nowrap;
       }
 
       .card-category {
@@ -726,6 +800,14 @@
           transition-duration: 0.01ms !important;
           animation-duration: 0.01ms !important;
         }
+
+        .intro .eyebrow,
+        .intro h1 .intro-line-first,
+        .intro h1 .intro-line-second > span,
+        .intro h1 .intro-line-second > span::after,
+        .intro p {
+          animation: none !important;
+        }
       }
 
       .search input { font-size: 15px; }
@@ -844,7 +926,7 @@
           <section class="intro">
             <div>
               <div class="eyebrow">A tiny indie app shelf</div>
-              <h1><span class="intro-line-first">「あったらいいな」を、</span><span class="intro-line-second">アプリに。</span></h1>
+              <h1><span class="intro-line-first">「あったらいいな」を、</span><span class="intro-line-second"><span>アプリに。</span></span></h1>
               <p>日々を楽しく、ちょっと便利にするアプリをつくっています。</p>
             </div>
           </section>
@@ -888,6 +970,26 @@
     </dialog>
 
     <script>
+      // 1月から順に、季節をイメージしたアクセント色
+      const introMonthlyColors = [
+        "#4e718c",
+        "#75658d",
+        "#a95f78",
+        "#648354",
+        "#879347",
+        "#4d827d",
+        "#467ba0",
+        "#b17b3e",
+        "#a15e4c",
+        "#b16540",
+        "#825a4c",
+        "#6c5b79",
+      ];
+      document.documentElement.style.setProperty(
+        "--intro-accent-color",
+        introMonthlyColors[new Date().getMonth()]
+      );
+
       // アプリ一覧、表示中のカテゴリ、画面要素
       let apps = [];
       let filters = ["すべて"];
@@ -944,6 +1046,23 @@
           : app.name;
       }
 
+      function fitCardKinds() {
+        grid.querySelectorAll(".card-kind").forEach((cardKind) => {
+          cardKind.style.fontSize = "";
+          const baseFontSize = Number.parseFloat(getComputedStyle(cardKind).fontSize);
+          if (!Number.isFinite(baseFontSize) || !cardKind.clientWidth) return;
+          cardKind.style.fontSize = `${baseFontSize}px`;
+          if (cardKind.scrollWidth <= cardKind.clientWidth) return;
+
+          let fontSize = Math.max(8, baseFontSize * cardKind.clientWidth / cardKind.scrollWidth);
+          cardKind.style.fontSize = `${fontSize}px`;
+          while (cardKind.scrollWidth > cardKind.clientWidth && fontSize > 8) {
+            fontSize = Math.max(8, fontSize - 0.25);
+            cardKind.style.fontSize = `${fontSize}px`;
+          }
+        });
+      }
+
       // 検索文字とカテゴリに合うアプリカードを表示する
       function renderApps() {
         const query = search.value.trim().toLowerCase();
@@ -965,10 +1084,13 @@
           .map((app) => `
             <article class="app-card">
               <div class="card-main">
-                <img class="app-icon" src="apps/${app.id}/${app.icon}" alt="${app.name} アイコン">
+                <div class="app-icon-group">
+                  <img class="app-icon" src="apps/${app.id}/${app.icon}" alt="${app.name} アイコン">
+                  <span class="free-label">無料</span>
+                </div>
                 <div class="app-heading">
                   <h3 class="${appNameClass(app)}">${appNameHtml(app)}</h3>
-                  <div class="developer">${app.developer}<br>${app.kind}</div>
+                  <div class="developer">${app.developer}<br><span class="card-kind">${app.kind}</span></div>
                 </div>
                 <a class="card-preview-link" href="apps/detail.html?id=${encodeURIComponent(app.id)}"><img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面"></a>
               </div>
@@ -981,7 +1103,11 @@
             </article>
           `)
           .join("");
+        fitCardKinds();
       }
+
+      window.addEventListener("resize", fitCardKinds);
+      if (document.fonts) document.fonts.ready.then(fitCardKinds);
 
       // 一覧ファイルと、各アプリの情報ファイルを読み込む
       async function loadApps() {
