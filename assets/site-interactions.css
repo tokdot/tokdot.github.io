@@ -40,15 +40,29 @@ button:active {
   letter-spacing: 0.1em;
 }
 
+.footer-inner > .terms-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #222;
+  font-family: var(--font-rounded);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
 @media (max-width: 680px) {
-  .footer-inner > span:nth-child(2) {
+  .footer-inner > span:nth-child(2),
+  .footer-inner > .terms-trigger {
     white-space: nowrap;
     letter-spacing: 0;
   }
 }
 
 .footer-brand:hover,
-.ofuse-trigger:hover {
+.ofuse-trigger:hover,
+.terms-trigger:hover {
   color: #485348;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -56,6 +70,7 @@ button:active {
 
 .footer-brand:focus-visible,
 .ofuse-trigger:focus-visible,
+.terms-trigger:focus-visible,
 .ofuse-dialog-close:focus-visible,
 .app-launch-dialog-close:focus-visible,
 .ofuse-dialog-link:focus-visible {
@@ -133,31 +148,35 @@ button:active {
 
 #ofuse-dialog h2 {
   margin: 0 0 10px;
-  font-size: 16px;
+  font-size: 18px;
 }
 
 #ofuse-dialog p {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
 #ofuse-dialog .ofuse-dialog-note {
   margin: -6px 0 14px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
+}
+
+#ofuse-dialog .ofuse-dialog-policy {
+  color: #333;
 }
 
 #ofuse-dialog .ofuse-dialog-disclosure {
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
 #ofuse-dialog .ofuse-dialog-link {
   min-height: 40px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .ofuse-dialog-close,
@@ -177,4 +196,92 @@ button:active {
 .ofuse-dialog-close:hover,
 .app-launch-dialog-close:hover {
   background: #f0f2ef;
+}
+
+.terms-dialog {
+  position: relative;
+  width: min(720px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: 86vh;
+  max-height: min(86dvh, 760px);
+  padding: 42px 22px 22px;
+  overflow: hidden;
+  border: 1px solid #e4e8e2;
+  border-radius: 18px;
+  background: #fff;
+  color: #202522;
+  box-shadow: 0 12px 40px #26372a30;
+}
+
+.terms-dialog::backdrop {
+  background: #16211973;
+  backdrop-filter: blur(2px);
+}
+
+.terms-dialog h2 {
+  margin: 0 20px 16px 0;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.terms-dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #737a73;
+  font-size: 22px;
+}
+
+.terms-dialog-close:hover {
+  background: #f0f2ef;
+}
+
+.terms-dialog-close:focus-visible {
+  outline: 2px solid #28513e;
+  outline-offset: 3px;
+}
+
+.terms-dialog-body {
+  max-height: calc(80vh - 100px);
+  max-height: calc(80dvh - 100px);
+  overflow-y: auto;
+  padding-right: 8px;
+  overscroll-behavior: contain;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.terms-dialog-body p {
+  margin: 0 0 16px;
+}
+
+.terms-dialog-body h3 {
+  margin: 22px 0 8px;
+  color: #28513e;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.terms-dialog-body a {
+  color: #28513e;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .terms-dialog {
+    padding: 42px 16px 16px;
+  }
+
+  .terms-dialog h2 {
+    font-size: 18px;
+  }
+
+  .terms-dialog-body h3 {
+    font-size: 16px;
+  }
 }

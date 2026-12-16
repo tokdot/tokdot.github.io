@@ -118,7 +118,17 @@
       background:#162119b3;
       backdrop-filter:blur(2px);
     }
-    .image-lightbox img{
+    .image-lightbox-stage{
+      position:relative;
+      width:fit-content;
+      max-width:min(1100px, calc(90vw - 34px));
+      max-height:calc(100vh - 84px);
+      max-height:calc(100dvh - 84px);
+      overflow:hidden;
+      border-radius:8px;
+      touch-action:pan-y;
+    }
+    .image-lightbox-layer{
       display:block;
       max-width:min(1100px, calc(90vw - 34px));
       max-height:calc(100vh - 84px);
@@ -126,7 +136,17 @@
       object-fit:contain;
       border-radius:8px;
       touch-action:pan-y;
-      will-change:transform,opacity;
+      will-change:transform;
+    }
+    .image-lightbox-incoming{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+    }
+    .image-lightbox-incoming[hidden]{
+      display:none;
     }
     .image-lightbox-status{
       position:absolute;
@@ -147,6 +167,7 @@
       position:absolute;
       top:7px;
       right:8px;
+      z-index:2;
       width:32px;
       height:32px;
       border:0;
@@ -203,15 +224,7 @@
 <body>
   <header class="topbar"><div class="top-inner"><a class="brand" href="../index.html"><img class="brand-icon" src="smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="../index.html">← アプリ一覧へ</a></div></header>
   <main id="content"><p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>アプリ情報を読み込んでいます</strong>少々お待ちください。</div></main>
-  <footer class="footer"><div class="footer-inner"><a class="footer-brand" href="../blog/index.html" style="text-decoration:none">開発ノート</a><span>© 2026 Tok.DoT</span><button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">感想・応援はこちら</button></div></footer>
-  <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
-    <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
-    <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
-    <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
-    <p class="ofuse-dialog-note">※メッセージのみは200文字以内です。<br>支援は任意です。</p>
-    <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
-    <p class="ofuse-dialog-disclosure">※感想・応援の送信には、外部の応援・支援サービス「OFUSE」を利用しています。</p>
-  </dialog>
+  <div data-site-footer></div>
   <dialog class="ofuse-dialog app-launch-dialog" id="app-launch-dialog" aria-labelledby="app-launch-dialog-title">
     <button class="app-launch-dialog-close" type="button" aria-label="閉じる">×</button>
     <h2 id="app-launch-dialog-title">アプリサイトを開きますが、<br>よろしいですか？</h2>
@@ -223,7 +236,10 @@
   <dialog class="image-lightbox" id="image-lightbox" aria-label="画像の拡大表示">
     <button class="image-lightbox-close" type="button" aria-label="閉じる">×</button>
     <button class="image-lightbox-nav image-lightbox-prev" type="button" aria-label="前の画像" hidden><span aria-hidden="true">‹</span></button>
-    <img alt="">
+    <div class="image-lightbox-stage">
+      <img class="image-lightbox-layer image-lightbox-active" alt="">
+      <img class="image-lightbox-layer image-lightbox-incoming" alt="" aria-hidden="true" hidden>
+    </div>
     <p class="image-lightbox-status" role="status" aria-live="polite" hidden></p>
     <button class="image-lightbox-nav image-lightbox-next" type="button" aria-label="次の画像" hidden><span aria-hidden="true">›</span></button>
   </dialog>
@@ -231,54 +247,118 @@
     const appId=new URLSearchParams(location.search).get('id');
     const content=document.getElementById('content');
     const imageLightbox=document.getElementById('image-lightbox');
-    const imageLightboxImage=imageLightbox.querySelector('img');
+    const imageLightboxStage=imageLightbox.querySelector('.image-lightbox-stage');
+    let imageLightboxImage=imageLightboxStage.querySelector('.image-lightbox-active');
+    let imageLightboxNextImage=imageLightboxStage.querySelector('.image-lightbox-incoming');
     const imageLightboxStatus=imageLightbox.querySelector('.image-lightbox-status');
     const imageLightboxPrevious=imageLightbox.querySelector('.image-lightbox-prev');
     const imageLightboxNext=imageLightbox.querySelector('.image-lightbox-next');
     const appLaunchDialog=document.getElementById('app-launch-dialog');
     const appLaunchOpen=document.getElementById('app-launch-open');
     let currentLightboxIndex=0;
+    const lightboxImagePreloads=new Map();
     let lightboxNavigationInProgress=false;
     let lightboxNavigationQueue=[];
     let lightboxNavigationRequestId=0;
+    let lightboxSwipeTransitionActive=false;
+    let lightboxSwipeResetTimer=null;
+    let lightboxTransitionTargetIndex=-1;
+    let lightboxTouchStart=null;
+    let lightboxTouchMoveFrame=0;
+    let lightboxTouchDeltaX=0;
     const assetPath=path=>new URL(`./${appId}/${path}`,location.href).href;
     function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
     function appNameClass(app){return app.nameFont==='Alfa Slab One'?'app-name-alfa':app.nameFont==='Rubik Doodle Shadow'?'app-name-rubik':'app-name-kosugi'}
     function appNameHtml(app){return app.id==='smash'?'Smash<span class="smash-exclamations">!!!!</span>':escapeHtml(app.name)}
-    function showLightboxImage(index){const triggers=[...content.querySelectorAll('.gallery-image')];if(!triggers.length)return;currentLightboxIndex=(index+triggers.length)%triggers.length;const image=triggers[currentLightboxIndex].querySelector('img');imageLightboxImage.src=image.currentSrc||image.src;imageLightboxImage.alt=image.alt;imageLightboxStatus.hidden=true;imageLightboxStatus.textContent='';const showNavigation=triggers.length>1;imageLightboxPrevious.hidden=!showNavigation;imageLightboxNext.hidden=!showNavigation}
-    async function preloadLightboxImage(src){
-      const image=new Image();
-      image.src=src;
-      if(typeof image.decode==='function'){
-        await image.decode();
-      }else{
-        await new Promise((resolve,reject)=>{
-          if(image.complete){
-            if(image.naturalWidth)resolve();
-            else reject(new Error('Lightbox image failed to load'));
-            return;
-          }
-          image.addEventListener('load',resolve,{once:true});
-          image.addEventListener('error',()=>reject(new Error('Lightbox image failed to load')),{once:true});
-        });
+    function clearIncomingLightboxImage(){
+      imageLightboxNextImage.hidden=true;
+      imageLightboxNextImage.removeAttribute('src');
+      imageLightboxNextImage.alt='';
+      imageLightboxNextImage.style.transition='';
+      imageLightboxNextImage.style.transform='';
+      imageLightboxNextImage.classList.remove('image-lightbox-active');
+      imageLightboxNextImage.classList.add('image-lightbox-incoming');
+      imageLightboxNextImage.setAttribute('aria-hidden','true');
+    }
+    function preloadLightboxImage(src){
+      const cached=lightboxImagePreloads.get(src);
+      if(cached)return cached;
+
+      const loading=(async()=>{
+        const image=new Image();
+        image.src=src;
+        if(typeof image.decode==='function'){
+          await image.decode();
+        }else{
+          await new Promise((resolve,reject)=>{
+            if(image.complete){
+              if(image.naturalWidth)resolve();
+              else reject(new Error('Lightbox image failed to load'));
+              return;
+            }
+            image.addEventListener('load',resolve,{once:true});
+            image.addEventListener('error',()=>reject(new Error('Lightbox image failed to load')),{once:true});
+          });
+        }
+        if(!image.naturalWidth)throw new Error('Lightbox image failed to decode');
+        return image;
+      })();
+
+      lightboxImagePreloads.set(src,loading);
+      loading.catch(()=>{
+        if(lightboxImagePreloads.get(src)===loading)lightboxImagePreloads.delete(src);
+      });
+      return loading;
+    }
+    function preloadAdjacentLightboxImages(index){
+      const triggers=[...content.querySelectorAll('.gallery-image img')];
+      if(triggers.length<2)return;
+
+      const sources=new Set([
+        triggers[(index-1+triggers.length)%triggers.length].currentSrc||triggers[(index-1+triggers.length)%triggers.length].src,
+        triggers[(index+1)%triggers.length].currentSrc||triggers[(index+1)%triggers.length].src
+      ]);
+      for(const src of lightboxImagePreloads.keys()){
+        if(!sources.has(src))lightboxImagePreloads.delete(src);
       }
-      if(!image.naturalWidth)throw new Error('Lightbox image failed to decode');
-      return image;
+      for(const src of sources){
+        preloadLightboxImage(src).catch(error=>console.warn('Failed to preload adjacent lightbox image.',error));
+      }
+    }
+    function showLightboxImage(index){
+      const triggers=[...content.querySelectorAll('.gallery-image')];
+      if(!triggers.length)return;
+      currentLightboxIndex=(index+triggers.length)%triggers.length;
+      const image=triggers[currentLightboxIndex].querySelector('img');
+      imageLightboxImage.classList.remove('image-lightbox-incoming');
+      imageLightboxImage.classList.add('image-lightbox-active');
+      imageLightboxImage.removeAttribute('aria-hidden');
+      imageLightboxImage.style.transition='';
+      imageLightboxImage.style.transform='';
+      imageLightboxImage.src=image.currentSrc||image.src;
+      imageLightboxImage.alt=image.alt;
+      clearIncomingLightboxImage();
+      imageLightboxStatus.hidden=true;
+      imageLightboxStatus.textContent='';
+      const showNavigation=triggers.length>1;
+      imageLightboxPrevious.hidden=!showNavigation;
+      imageLightboxNext.hidden=!showNavigation;
+      preloadAdjacentLightboxImages(currentLightboxIndex);
     }
 
     function processLightboxNavigationQueue(){
       if(!imageLightbox.open||lightboxNavigationInProgress||lightboxSwipeTransitionActive||!lightboxNavigationQueue.length)return;
       const next=lightboxNavigationQueue.shift();
-      navigateLightbox(next.direction,next.animateSwipe);
+      navigateLightbox(next.direction,next.animateSwipe,next.swipeOffset);
     }
 
-    async function navigateLightbox(direction,animateSwipe=false){
+    async function navigateLightbox(direction,animateSwipe=false,swipeOffset=0){
       if(lightboxSwipeTransitionActive){
-        lightboxNavigationQueue.push({direction,animateSwipe});
+        lightboxNavigationQueue.push({direction,animateSwipe,swipeOffset:0});
         return;
       }
       if(lightboxNavigationInProgress){
-        lightboxNavigationQueue.push({direction,animateSwipe});
+        lightboxNavigationQueue.push({direction,animateSwipe,swipeOffset:0});
         return;
       }
 
@@ -293,84 +373,75 @@
       imageLightboxStatus.hidden=true;
       imageLightboxStatus.textContent='';
 
-      if(animateSwipe){
-        imageLightboxImage.style.transition='transform 180ms ease-out, opacity 180ms ease-out';
-        imageLightboxImage.style.transform='translateX(0)';
-        imageLightboxImage.style.opacity='1';
-      }
-
       try{
         const loadedImage=await preloadLightboxImage(src);
         if(requestId!==lightboxNavigationRequestId||!imageLightbox.open)return;
 
         if(animateSwipe){
+          const width=Math.max(imageLightboxStage.clientWidth,1);
+          const offset=Number.isFinite(swipeOffset)?swipeOffset:0;
+          imageLightboxNextImage.src=loadedImage.src;
+          imageLightboxNextImage.alt=nextImage.alt;
+          imageLightboxNextImage.hidden=false;
           imageLightboxImage.style.transition='none';
-          imageLightboxImage.style.transform=`translateX(${direction>0?'100%':'-100%'})`;
-          imageLightboxImage.style.opacity='.35';
+          imageLightboxNextImage.style.transition='none';
+          imageLightboxImage.style.transform=`translateX(${offset}px)`;
+          imageLightboxNextImage.style.transform=`translateX(${offset+(direction>0?width:-width)}px)`;
+          imageLightboxStage.offsetWidth;
+          lightboxTransitionTargetIndex=targetIndex;
+          lightboxSwipeTransitionActive=true;
+          const transition='transform 240ms cubic-bezier(.22,.61,.36,1)';
+          imageLightboxImage.style.transition=transition;
+          imageLightboxNextImage.style.transition=transition;
+          imageLightboxImage.style.transform=`translateX(${direction>0?-width:width}px)`;
+          imageLightboxNextImage.style.transform='translateX(0px)';
+          lightboxSwipeResetTimer=setTimeout(finishLightboxSwipeTransition,320);
+          return;
         }
+
         imageLightboxImage.src=loadedImage.src;
         imageLightboxImage.alt=nextImage.alt;
         currentLightboxIndex=targetIndex;
-
-        if(animateSwipe){
-          imageLightboxImage.offsetWidth;
-          lightboxSwipeTransitionActive=true;
-          imageLightboxImage.style.transition='transform 220ms cubic-bezier(.22,.61,.36,1), opacity 220ms ease';
-          imageLightboxImage.style.transform='translateX(0)';
-          imageLightboxImage.style.opacity='1';
-          lightboxSwipeResetTimer=setTimeout(finishLightboxSwipeTransition,280);
-        }else{
-          imageLightboxImage.style.transition='';
-          imageLightboxImage.style.transform='';
-          imageLightboxImage.style.opacity='';
-          lightboxNavigationInProgress=false;
-          processLightboxNavigationQueue();
-        }
+        imageLightboxImage.style.transition='';
+        imageLightboxImage.style.transform='';
+        clearIncomingLightboxImage();
+        preloadAdjacentLightboxImages(currentLightboxIndex);
+        lightboxNavigationInProgress=false;
+        processLightboxNavigationQueue();
       }catch(error){
         if(requestId!==lightboxNavigationRequestId)return;
         console.error('Failed to load the next lightbox image.',error);
+        imageLightboxImage.style.transition='transform 180ms ease-out';
+        imageLightboxImage.style.transform='translateX(0)';
+        clearIncomingLightboxImage();
         imageLightboxStatus.textContent='画像を読み込めませんでした。もう一度お試しください。';
         imageLightboxStatus.hidden=false;
         lightboxNavigationInProgress=false;
         lightboxNavigationQueue=[];
       }
     }
-    async function discoverScreenshots(app){
-      const configured=(app.screenshots||[]).filter(image=>image&&typeof image.src==='string');
-      const configuredByName=new Map(configured.map(image=>[image.src.split('/').pop(),image]));
-      const discovered=[];
-      let missingCount=0;
+    function finishLightboxSwipeTransition(){
+      if(!lightboxSwipeTransitionActive)return;
+      clearTimeout(lightboxSwipeResetTimer);
+      currentLightboxIndex=lightboxTransitionTargetIndex;
+      lightboxTransitionTargetIndex=-1;
 
-      for(let number=1;number<=999;number++){
-        const padded=String(number).padStart(2,'0');
-        const fileName=`preview-${padded}.png`;
-        const src=`assets/${fileName}`;
+      const previousImage=imageLightboxImage;
+      imageLightboxImage=imageLightboxNextImage;
+      imageLightboxNextImage=previousImage;
+      imageLightboxImage.classList.remove('image-lightbox-incoming');
+      imageLightboxImage.classList.add('image-lightbox-active');
+      imageLightboxImage.removeAttribute('aria-hidden');
+      imageLightboxImage.style.transition='';
+      imageLightboxImage.style.transform='';
+      clearIncomingLightboxImage();
 
-        try{
-          const response=await fetch(assetPath(src),{method:'HEAD',cache:'no-store'});
-          if(!response.ok){
-            missingCount++;
-            if(missingCount>=10)break;
-            continue;
-          }
-        }catch{
-          missingCount++;
-          if(missingCount>=10)break;
-          continue;
-        }
-
-        missingCount=0;
-        const configuredImage=configuredByName.get(fileName);
-        discovered.push({
-          src,
-          alt:configuredImage?.alt||`${app.name} のアプリ画面 ${padded}`,
-          caption:configuredImage?.caption||''
-        });
-      }
-
-      return discovered;
+      lightboxSwipeTransitionActive=false;
+      lightboxNavigationInProgress=false;
+      preloadAdjacentLightboxImages(currentLightboxIndex);
+      processLightboxNavigationQueue();
     }
-    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');app.screenshots=await discoverScreenshots(app);renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
+    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
     function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html">アプリ一覧へ戻る</a></p></div>`}
     function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>`<article class="feature-card"><h3>${escapeHtml(feature.title||'')}</h3><p>${escapeHtml(feature.description||'')}</p></article>`).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><div class="app-icon-group"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><span class="free-label">無料</span></div><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.kind||'アプリ')}</div>${concept}</div><div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div><section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div>${screenshots?`<div class="gallery">${screenshots}</div>`:'<p class="no-image">No image</p>'}</section><section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${(app.features||[]).length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`}
     function fitAppFactValues(){
@@ -404,72 +475,86 @@
     imageLightboxPrevious.addEventListener('click',()=>navigateLightbox(-1));
     imageLightboxNext.addEventListener('click',()=>navigateLightbox(1));
     imageLightbox.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();navigateLightbox(-1)}if(event.key==='ArrowRight'){event.preventDefault();navigateLightbox(1)}});
-    let lightboxTouchStart=null;
-    let lightboxSwipeTransitionActive=false;
-    let lightboxSwipeResetTimer=null;
-    function finishLightboxSwipeTransition(){
-      if(!lightboxSwipeTransitionActive)return;
-      clearTimeout(lightboxSwipeResetTimer);
-      lightboxSwipeTransitionActive=false;
-      imageLightboxImage.style.transition='';
-      imageLightboxImage.style.transform='';
-      imageLightboxImage.style.opacity='';
-      lightboxNavigationInProgress=false;
-      processLightboxNavigationQueue();
-    }
-    imageLightboxImage.addEventListener('transitionend',event=>{
-      if(event.propertyName==='transform')finishLightboxSwipeTransition();
+    imageLightboxStage.addEventListener('transitionend',event=>{
+      if(event.propertyName==='transform'&&lightboxSwipeTransitionActive)finishLightboxSwipeTransition();
     });
-    imageLightboxImage.addEventListener('touchstart',event=>{
-      if(event.touches.length!==1||lightboxSwipeTransitionActive){lightboxTouchStart=null;return}
+    imageLightboxStage.addEventListener('touchstart',event=>{
+      if(event.touches.length!==1||lightboxSwipeTransitionActive||lightboxNavigationInProgress){lightboxTouchStart=null;return}
       const touch=event.touches[0];
       lightboxTouchStart={x:touch.clientX,y:touch.clientY};
+      lightboxTouchDeltaX=0;
       imageLightboxImage.style.transition='none';
       imageLightboxImage.style.transform='';
-      imageLightboxImage.style.opacity='';
     },{passive:true});
-    imageLightboxImage.addEventListener('touchmove',event=>{
+    imageLightboxStage.addEventListener('touchmove',event=>{
       if(!lightboxTouchStart||event.touches.length!==1||content.querySelectorAll('.gallery-image').length<2)return;
       const touch=event.touches[0];
       const deltaX=touch.clientX-lightboxTouchStart.x;
       const deltaY=touch.clientY-lightboxTouchStart.y;
       if(Math.abs(deltaX)<8||Math.abs(deltaX)<=Math.abs(deltaY))return;
-      imageLightboxImage.style.transform=`translateX(${deltaX}px)`;
-      imageLightboxImage.style.opacity=String(1-Math.min(Math.abs(deltaX)/Math.max(imageLightboxImage.clientWidth,1)*.45,.35));
+      lightboxTouchDeltaX=deltaX;
+      if(!lightboxTouchMoveFrame){
+        lightboxTouchMoveFrame=requestAnimationFrame(()=>{
+          lightboxTouchMoveFrame=0;
+          if(lightboxTouchStart)imageLightboxImage.style.transform=`translateX(${lightboxTouchDeltaX}px)`;
+        });
+      }
     },{passive:true});
-    imageLightboxImage.addEventListener('touchend',event=>{
-      if(!lightboxTouchStart||event.changedTouches.length!==1){lightboxTouchStart=null;return}
+    imageLightboxStage.addEventListener('touchend',event=>{
+      if(!lightboxTouchStart||event.changedTouches.length!==1){
+        lightboxTouchStart=null;
+        if(lightboxTouchMoveFrame)cancelAnimationFrame(lightboxTouchMoveFrame);
+        lightboxTouchMoveFrame=0;
+        return;
+      }
       const touch=event.changedTouches[0];
       const deltaX=touch.clientX-lightboxTouchStart.x;
       const deltaY=touch.clientY-lightboxTouchStart.y;
       lightboxTouchStart=null;
+      if(lightboxTouchMoveFrame)cancelAnimationFrame(lightboxTouchMoveFrame);
+      lightboxTouchMoveFrame=0;
       const hasMultipleImages=content.querySelectorAll('.gallery-image').length>1;
       if(Math.abs(deltaX)>=48&&Math.abs(deltaX)>Math.abs(deltaY)&&hasMultipleImages){
-        navigateLightbox(deltaX<0?1:-1,true);
+        imageLightboxImage.style.transform=`translateX(${deltaX}px)`;
+        navigateLightbox(deltaX<0?1:-1,true,deltaX);
       }else{
-        imageLightboxImage.style.transition='transform 180ms ease-out, opacity 180ms ease-out';
+        imageLightboxImage.style.transition='transform 180ms ease-out';
         imageLightboxImage.style.transform='translateX(0)';
-        imageLightboxImage.style.opacity='1';
       }
     },{passive:true});
-    imageLightboxImage.addEventListener('touchcancel',()=>{
+    imageLightboxStage.addEventListener('touchcancel',()=>{
       lightboxTouchStart=null;
-      imageLightboxImage.style.transition='transform 180ms ease-out, opacity 180ms ease-out';
+      if(lightboxTouchMoveFrame)cancelAnimationFrame(lightboxTouchMoveFrame);
+      lightboxTouchMoveFrame=0;
+      imageLightboxImage.style.transition='transform 180ms ease-out';
       imageLightboxImage.style.transform='translateX(0)';
-      imageLightboxImage.style.opacity='1';
     },{passive:true});
     imageLightbox.addEventListener('close',()=>{
       clearTimeout(lightboxSwipeResetTimer);
+      if(lightboxTouchMoveFrame)cancelAnimationFrame(lightboxTouchMoveFrame);
+      lightboxTouchMoveFrame=0;
       lightboxSwipeTransitionActive=false;
       lightboxNavigationInProgress=false;
       lightboxNavigationQueue=[];
       lightboxNavigationRequestId++;
+      lightboxTransitionTargetIndex=-1;
       lightboxTouchStart=null;
+      lightboxImagePreloads.clear();
       imageLightboxImage.style.transition='';
       imageLightboxImage.style.transform='';
-      imageLightboxImage.style.opacity='';
       imageLightboxImage.removeAttribute('src');
       imageLightboxImage.alt='';
+      imageLightboxImage.classList.remove('image-lightbox-incoming');
+      imageLightboxImage.classList.add('image-lightbox-active');
+      imageLightboxImage.removeAttribute('aria-hidden');
+      imageLightboxNextImage.style.transition='';
+      imageLightboxNextImage.style.transform='';
+      imageLightboxNextImage.removeAttribute('src');
+      imageLightboxNextImage.alt='';
+      imageLightboxNextImage.hidden=true;
+      imageLightboxNextImage.classList.remove('image-lightbox-active');
+      imageLightboxNextImage.classList.add('image-lightbox-incoming');
+      imageLightboxNextImage.setAttribute('aria-hidden','true');
       imageLightboxStatus.hidden=true;
       imageLightboxStatus.textContent='';
       currentLightboxIndex=0;
@@ -478,7 +563,7 @@
     });
     loadApp();
   </script>
+  <script src="../assets/site-footer.js" defer></script>
   <script src="../assets/fixed-bars.js" defer></script>
-  <script src="../assets/ofuse-modal.js" defer></script>
 </body>
 </html>
