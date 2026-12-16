@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ja">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MXMX6595"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f7f5">
@@ -32,6 +38,7 @@
     .gallery figcaption:empty{display:none}
     .gallery figure{flex-basis:min(142.5px,36vw)}
     .gallery img{aspect-ratio:4/5;object-fit:contain}
+    .no-image{display:grid;min-height:220px;margin:0;place-items:center;border:1px solid var(--line);border-radius:15px;background:#f5f6f2;color:#7d857d;font-size:14px}
     .app-icon-group{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
     .free-label{min-width:48px;padding:2px 8px;border:1px solid #d5e1d7;border-radius:999px;background:var(--soft);color:var(--green);font-size:12px;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
     .app-summary{position:relative;isolation:isolate;overflow:hidden;min-height:164px}
@@ -328,9 +335,44 @@
         lightboxNavigationQueue=[];
       }
     }
-    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
+    async function discoverScreenshots(app){
+      const configured=(app.screenshots||[]).filter(image=>image&&typeof image.src==='string');
+      const configuredByName=new Map(configured.map(image=>[image.src.split('/').pop(),image]));
+      const discovered=[];
+      let missingCount=0;
+
+      for(let number=1;number<=999;number++){
+        const padded=String(number).padStart(2,'0');
+        const fileName=`preview-${padded}.png`;
+        const src=`assets/${fileName}`;
+
+        try{
+          const response=await fetch(assetPath(src),{method:'HEAD',cache:'no-store'});
+          if(!response.ok){
+            missingCount++;
+            if(missingCount>=10)break;
+            continue;
+          }
+        }catch{
+          missingCount++;
+          if(missingCount>=10)break;
+          continue;
+        }
+
+        missingCount=0;
+        const configuredImage=configuredByName.get(fileName);
+        discovered.push({
+          src,
+          alt:configuredImage?.alt||`${app.name} のアプリ画面 ${padded}`,
+          caption:configuredImage?.caption||''
+        });
+      }
+
+      return discovered;
+    }
+    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');app.screenshots=await discoverScreenshots(app);renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
     function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html">アプリ一覧へ戻る</a></p></div>`}
-    function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>`<article class="feature-card"><h3>${escapeHtml(feature.title||'')}</h3><p>${escapeHtml(feature.description||'')}</p></article>`).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><div class="app-icon-group"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><span class="free-label">無料</span></div><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.kind||'アプリ')}</div>${concept}</div><div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div>${screenshots?`<section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div><div class="gallery">${screenshots}</div></section>`:''}<section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${(app.features||[]).length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`}
+    function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>`<article class="feature-card"><h3>${escapeHtml(feature.title||'')}</h3><p>${escapeHtml(feature.description||'')}</p></article>`).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><div class="app-icon-group"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><span class="free-label">無料</span></div><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.kind||'アプリ')}</div>${concept}</div><div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div><section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div>${screenshots?`<div class="gallery">${screenshots}</div>`:'<p class="no-image">No image</p>'}</section><section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${(app.features||[]).length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`}
     function fitAppFactValues(){
       content.querySelectorAll('.app-facts .fact strong').forEach(factValue=>{
         factValue.style.fontSize='';
