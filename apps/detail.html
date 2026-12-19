@@ -915,7 +915,7 @@
         section.className='section app-stories';
         section.innerHTML=`<h2>このアプリが生まれるまで</h2>
           ${matches.map(item=>`<a href="../blog/index.html#${encodeURIComponent(item.file)}">
-            <span><time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>${escapeHtml(item.title)}</span>
+            <span><time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>${escapeHtml(item.title).replace(/[^ 　]+/g, '<span class="heading-part">$&</span>')}</span>
             <span aria-hidden="true">→</span></a>`).join('')}
           <a href="../blog/index.html">開発ノート一覧へ <span aria-hidden="true">→</span></a>`;
         features.after(section);

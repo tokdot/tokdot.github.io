@@ -44,6 +44,12 @@ button:active {
   white-space: nowrap;
 }
 
+.heading-part {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .footer {
   box-shadow: 0 -4px 18px #26372a08;
 }
