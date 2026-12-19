@@ -17,27 +17,44 @@
   mount.innerHTML = `
     <footer class="footer">
       <div class="footer-inner">
-        <a class="footer-brand" href="${blogUrl}">開発ノート</a>
-        <button class="terms-trigger" type="button" aria-haspopup="dialog" aria-controls="terms-dialog" aria-label="Tok.DoT公式サイトの利用規約・免責事項">© 2026 Tok.DoT</button>
-        <button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">感想・応援</button>
+        <a class="footer-brand" href="${blogUrl}">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+          </svg>
+          開発ノート
+        </a>
+        <button class="terms-trigger" type="button" aria-haspopup="dialog" aria-controls="terms-dialog">
+          © 2026 Tok.DoT
+          <small>利用規約・プライバシー</small>
+        </button>
+        <button class="ofuse-trigger" type="button" aria-haspopup="dialog" aria-controls="ofuse-dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="#ffb29e" stroke="#bd4938" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M12 20.5C10 19 2.5 14 2.5 8.5A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.2c0 5.5-7.5 10.5-9.5 12Z"/>
+          </svg>
+          感想・応援
+        </button>
       </div>
     </footer>
 
     <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
       <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
-      <h2 id="ofuse-dialog-title">感想・応援を送ってくださる方へ</h2>
-      <p>サイトやアプリの感想をメッセージで送ったり、支援を添えて応援したりできます。</p>
-      <p class="ofuse-dialog-note">※メッセージのみは200文字以内。<br>支援は任意です。</p>
-      <p class="ofuse-dialog-policy">いただいたご感想・応援への個別返信や、機能追加・変更をお約束するものではありません。</p>
+      <svg class="ofuse-heart" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M12 20.5C10 19 2.5 14 2.5 8.5A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.2c0 5.5-7.5 10.5-9.5 12Z"/>
+      </svg>
+      <h2 id="ofuse-dialog-title">感想・応援を<wbr>ありがとうございます</h2>
+      <p>アプリを使ってくださることが、<br>何よりの励みになっています。</p>
+      <p><span class="ofuse-example">「使ってみたよ」</span><span class="ofuse-example">「便利だったよ」</span><br>そんなひと言がうれしいです。</p>
+      <p class="ofuse-dialog-note">感想だけでも、お気軽にどうぞ。<br>メッセージのみは200文字以内です。<br>支援は任意です。</p>
       <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
-      <p class="ofuse-dialog-disclosure">※送信には外部サービス「OFUSE」を利用しています。</p>
+      <p class="ofuse-dialog-disclosure">外部サービス「OFUSE」が開きます。</p>
+      <p class="ofuse-dialog-policy">個別の返信や、機能の追加・変更をお約束するものではありません。</p>
     </dialog>
 
     <dialog class="terms-dialog" id="terms-dialog" aria-labelledby="terms-dialog-title">
-      <button class="terms-dialog-close" type="button" aria-label="利用規約を閉じる">×</button>
-      <h2 id="terms-dialog-title">Tok.DoT公式サイト 利用規約・免責事項</h2>
-      <div class="terms-dialog-body">
-        <p>最終更新日：2026年12月16日</p>
+      <button class="terms-dialog-close" type="button" aria-label="利用規約を閉じる" autofocus>×</button>
+      <h2 id="terms-dialog-title"><small>Tok.DoT公式サイト</small>利用規約・免責事項・<wbr>プライバシーポリシー</h2>
+      <div class="terms-dialog-body" tabindex="0" role="region" aria-labelledby="terms-dialog-title">
+        <p class="terms-updated">最終更新日：<time datetime="2026-12-19">2026年12月19日</time></p>
         <p>本規約は、Tok.DoT公式サイト（以下「本サイト」）の利用条件および情報の取り扱いについて定めるものです。本サイトを閲覧・利用する方（以下「利用者」）は、本規約に同意のうえご利用ください。</p>
 
         <h3>1. 本サイトの利用</h3>
@@ -50,15 +67,37 @@
         <p>本サイトに掲載する文章、画像、ロゴ、デザイン等の著作権その他の知的財産権は、Tok.DoTまたは正当な権利を有する第三者に帰属します。法令で認められる場合を除き、権利者の許可なく複製、転載、改変、再配布または商用利用することを禁止します。</p>
 
         <h3>4. 免責事項</h3>
-        <p>本サイトでは情報の正確性・最新性に配慮していますが、その完全性や有用性を保証するものではありません。本サイトの内容は予告なく変更、更新または公開を終了する場合があります。法令上許容される範囲において、本サイトの利用または利用不能によって生じた損害について運営者は責任を負いません。ただし、運営者の故意または重大な過失による場合はこの限りではありません。</p>
+        <p>本サイトでは情報の正確性・最新性に配慮していますが、その完全性や有用性を保証するものではありません。本サイトの内容は予告なく変更、更新または公開を終了する場合があります。</p>
+        <p>本サイトの利用または利用不能によって生じた損害について、運営者は、法令上認められる範囲で責任を負いません。ただし、運営者の故意または重大な過失による場合は、この限りではありません。消費者契約法その他の法令により免責や責任の制限が認められない場合は、その法令に従います。</p>
         <p>本サイトからリンクする外部サイト・サービスは、それぞれの提供者が運営するものです。外部サイト・サービスの利用条件や情報の取り扱いをご確認のうえ、利用者自身の判断と責任でご利用ください。</p>
 
-        <h3>5. アクセス解析・情報の取り扱い</h3>
-        <p>本サイトでは、利用状況の把握とサービス改善のため、Googleが提供するGoogle Analytics（GA4）を利用しています。Google AnalyticsはCookie等を利用し、閲覧ページ、ブラウザや端末に関する情報などを収集する場合があります。収集された情報はGoogleに送信され、利用状況の分析や本サイトの改善に利用されます。詳しくは<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a>をご確認ください。</p>
-        <p>本サイトでは表示用フォントをGoogle Fontsから読み込んでいます。また、OFUSE等の外部サービスへのリンクを設置しています。これらのサービスへの接続時には、サービスの提供に必要な情報が各提供者に送信される場合があります。外部サービスにおける情報の取り扱いは、各提供者のプライバシーポリシー等をご確認ください。本サイト上で氏名やメールアドレス等を入力するフォームは設けていません。</p>
+        <h3>5. プライバシーポリシー</h3>
+        <p>本サイトには、氏名やメールアドレスを入力するフォームはありません。サイトの表示や安全な運営、利用状況の把握と改善のため、閲覧時にブラウザから外部サービスへ情報が送信されることがあります。送信先や利用目的は以下のとおりです。</p>
 
-        <h3>6. 規約の改訂</h3>
-        <p>本規約は、必要に応じて改訂する場合があります。改訂後の内容は本サイト上に掲載した時点から適用されます。</p>
+        <h3>6. アクセス解析・Cookieについて</h3>
+        <p>本サイトでは、利用状況を把握し、サイトを改善するため、Google アナリティクス（GA4）のタグを設置しています。Cookieなどを通じて、閲覧したページやブラウザ、端末に関する情報などがGoogleに送信され、分析に利用されることがあります。</p>
+        <p>Cookieの保存は、ブラウザの設定で制限または拒否できます。Googleによる情報の取り扱いについては、次の資料をご確認ください。</p>
+        <ul>
+          <li><a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Googleによるサイトやアプリの情報の利用</a></li>
+          <li><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a></li>
+        </ul>
+
+        <h3>7. 外部サービスについて</h3>
+        <p>本サイトの公開にはGitHub Pagesを利用しています。サイトへのアクセス時に、GitHubがセキュリティ目的で訪問者のIPアドレスを記録・保存します。詳しくは<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener noreferrer">GitHub Pagesの公式説明</a>をご覧ください。</p>
+        <p>文字の表示にはGoogle Fontsを利用しています。フォントの読み込み時に、ブラウザからGoogleへIPアドレスなどの通信に必要な情報が送信されます。</p>
+        <p>本サイトからアプリや外部サイトへ移動した後は、移動先の利用規約やプライバシーポリシーをご確認ください。</p>
+
+        <h3>8. 感想・応援（OFUSE）について</h3>
+        <p>外部サービス「OFUSE」で、サイトやアプリへのご感想・応援を受け付けています。金銭的な支援は任意です。支援の有無にかかわらず、本サイトや各アプリをご利用いただけます。</p>
+        <p>ご支援に対する特典の提供、個別の返信、機能の追加・変更、開発の継続をお約束するものではありません。</p>
+        <p>OFUSEの利用や決済、個人情報の取り扱いについては、以下をご確認ください。</p>
+        <ul>
+          <li><a href="https://ofuse.me/terms" target="_blank" rel="noopener noreferrer">OFUSEの利用規約</a></li>
+          <li><a href="https://sozi.co.jp/privacy" target="_blank" rel="noopener noreferrer">運営会社Soziのプライバシーポリシー</a></li>
+        </ul>
+
+        <h3>9. 規約の改訂</h3>
+        <p>法令やサービス内容の変更などに応じて、法令に従い、必要な範囲で本規約を改訂することがあります。改訂する場合は、変更内容と適用開始日を事前に本サイトでお知らせします。</p>
       </div>
     </dialog>
   `;

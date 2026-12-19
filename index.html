@@ -205,7 +205,7 @@
         align-items: flex-end;
         justify-content: space-between;
         gap: 24px;
-        margin-bottom: 26px;
+        margin-bottom: 36px;
       }
 
       .eyebrow {
@@ -221,7 +221,7 @@
         font-size: clamp(25px, 3vw, 34px);
         line-height: 1.3;
         letter-spacing: -0.065em;
-        margin: 7px 0 5px;
+        margin: 9px 0 14px;
         width: max-content;
         transform: translateX(0.5em);
       }
@@ -282,6 +282,7 @@
 
       .intro p {
         font-size: 12px;
+        line-height: 1.85;
         color: var(--muted);
         margin: 0;
         animation: intro-rise 0.55s 0.42s both;
@@ -291,7 +292,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 27px 0 13px;
+        margin: 0 0 13px;
       }
 
       .section-bar h2 {
@@ -342,11 +343,13 @@
       /* アプリカードと検索結果がない場合の表示 */
       .app-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 366px), 1fr));
+        gap: 20px;
       }
 
       .app-card {
+        display: flex;
+        flex-direction: column;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 17px;
@@ -466,10 +469,11 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         color: #69746b;
-        margin: 15px 0 7px;
+        margin: 18px 0 12px;
       }
 
       .card-desc {
+        flex-grow: 1;
         font-size: 11px;
         line-height: 1.8;
         color: #656d65;
@@ -477,13 +481,25 @@
         min-height: 40px;
       }
 
+      .card-desc strong {
+        display: block;
+        margin-bottom: 10px;
+        line-height: 1.6;
+        text-wrap: balance;
+        font-weight: 700;
+        color: var(--green);
+      }
+
+      .card-desc[data-theme="smash"] strong { color: #215634; }
+      .card-desc[data-theme="double-bite"] strong { color: #8f4e3d; }
+
       .card-bottom {
         display: flex;
         align-items: center;
         justify-content: space-between;
         border-top: 1px solid #edf0ec;
-        margin-top: 15px;
-        padding-top: 13px;
+        margin-top: 20px;
+        padding-top: 16px;
       }
 
       .maker-tag {
@@ -502,20 +518,32 @@
       }
 
       .detail-button {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
         border: 0;
-        background: #edf3ed;
-        color: var(--green);
+        background: var(--green);
+        color: white;
         border-radius: 99px;
         font-size: 10px;
         font-weight: 750;
-        padding: 8px 13px;
+        padding: 8px 18px;
         text-decoration: none;
         transition: 0.18s;
       }
 
+      .detail-button::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-top: 2px solid;
+        border-right: 2px solid;
+        transform: rotate(45deg);
+      }
+
       .detail-button:hover {
-        background: var(--green);
+        background: #1e402f;
         color: white;
       }
 
@@ -538,7 +566,7 @@
 
       /* つくり手紹介とフッター */
       .maker-banner {
-        margin-top: 28px;
+        margin-top: 36px;
         padding: 19px 21px;
         border-radius: 16px;
         background: #e9eee7;
@@ -583,14 +611,18 @@
       .maker-link {
         grid-column: 2;
         justify-self: start;
+        padding: 4px 16px;
+        border-radius: 99px;
+        background: var(--green);
+        line-height: 1.8;
         text-decoration: none;
-        color: var(--green);
+        color: #fff;
         font-size: 10px;
         font-weight: 750;
       }
 
       .maker-link:hover {
-        text-decoration: underline;
+        background: #1e402f;
       }
 
       .footer {
@@ -642,7 +674,7 @@
 
         .app-grid {
           grid-template-columns: 1fr;
-          gap: 10px;
+          gap: 20px;
         }
 
         .app-card {
@@ -729,12 +761,16 @@
         }
 
         .intro {
-          margin-bottom: 20px;
+          margin-bottom: 28px;
         }
 
         .intro h1 {
-          font-size: 25px;
-          margin: 5px 0;
+          font-size: min(25px, 7.3vw);
+          margin: 7px 0 12px;
+        }
+
+        .intro h1 .intro-line-second {
+          transform: translateX(clamp(.5em, calc(100vw - 320px), 3em));
         }
 
         .intro p {
@@ -742,7 +778,7 @@
         }
 
         .section-bar {
-          margin: 22px 0 10px;
+          margin: 0 0 10px;
         }
 
         .section-bar h2 {
@@ -760,7 +796,11 @@
 
         .app-grid {
           grid-template-columns: 1fr;
-          gap: 9px;
+          gap: 18px;
+        }
+
+        .card-preview-link {
+          width: clamp(72px, 24vw, 108px);
         }
 
         .card-main {
@@ -778,7 +818,7 @@
         }
 
         .card-category {
-          margin: 12px 0 5px;
+          margin: 14px 0 10px;
         }
 
         .card-desc {
@@ -786,13 +826,13 @@
         }
 
         .card-bottom {
-          margin-top: 12px;
-          padding-top: 11px;
+          margin-top: 16px;
+          padding-top: 14px;
         }
 
         .maker-banner {
-          margin-top: 20px;
-          padding: 12px 8px;
+          margin-top: 28px;
+          padding: 18px 14px;
           grid-template-columns: 31px minmax(0, 1fr);
           column-gap: 8px;
         }
@@ -900,6 +940,12 @@
       .maker-tag {
         color: #737a73;
       }
+
+      .intro p, .card-desc { color: var(--ink); }
+      .intro p { font-size: clamp(15px, 4.6vw, 16px); }
+      .section-bar h2 { font-size: 18px; }
+      .card-category, .section-bar span { color: #566458; }
+      .maker-banner strong { margin-bottom: 8px; }
     </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -956,7 +1002,7 @@
             <div>
               <div class="eyebrow">A tiny indie app shelf</div>
               <h1><span class="intro-line-first">「あったらいいな」を、</span><span class="intro-line-second"><span>手のひらに。</span></span></h1>
-              <p>日々を楽しく、ちょっと便利にするアプリをつくっています。</p>
+              <p>日々をちょっと便利に、もっと楽しく。<br>そんなアプリをつくっています。</p>
             </div>
           </section>
 
@@ -1119,7 +1165,7 @@
                 <a class="card-preview-link" href="apps/detail.html?id=${encodeURIComponent(app.id)}"><img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面" onerror="showCardPreviewFallback(this)"></a>
               </div>
               <div class="card-category">${app.category} · ${app.kind}</div>
-              <p class="card-desc">${app.summary}</p>
+              <p class="card-desc" data-theme="${app.theme || 'default'}">${(app.summary || '').replace(/^([^。]+。)(?=.)/, '<strong>$1</strong>')}</p>
               <div class="card-bottom">
                 <span class="maker-tag"><span class="maker-dot"></span>Indie made</span>
                 <a class="detail-button" href="apps/detail.html?id=${encodeURIComponent(app.id)}">アプリ詳細</a>

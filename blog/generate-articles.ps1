@@ -80,6 +80,7 @@ try {
 
         $articles += [PSCustomObject]@{
             date    = $dateValue
+            category = ([string]$metadata.category).Trim().ToLowerInvariant()
             title   = [string]$metadata.title
             summary = [string]$metadata.summary
             file    = [string]$metadata.file

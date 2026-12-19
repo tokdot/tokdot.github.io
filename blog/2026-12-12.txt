@@ -1,6 +1,15 @@
 ---
 {
   "date": "2026-12-12",
+  "_カテゴリーの選び方": "下の一覧から左側の英字を1つ選び、category の値に入力してください。例：smash",
+  "_カテゴリー一覧": {
+    "smash": "Smash!!!!",
+    "double-bite": "Double Bite!!",
+    "tokdot": "Tok.DoT・公式サイト",
+    "diary": "開発の裏話・日常",
+    "default": "開発ノート（標準・未指定）"
+  },
+  "category": "tokdot",
   "title": "Tok.DoT公式サイト公開",
   "summary": "ChatGPTとメモ帳さえあれば、アプリって作れるかも？そんな思いつきから始まった。",
   "file": "2026-12-12.txt"

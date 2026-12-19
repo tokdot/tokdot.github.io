@@ -31,7 +31,74 @@
     @media(max-width:600px){.tokdot-story-body{font-size:15px}}
     .back-link,.tokdot-title-copy,.tokdot-story-body,.app-link,.footer-inner{font-size:16px}
     .back-link,.tokdot-title-copy,.tokdot-story-body,.footer-inner{color:#000}
-    .tokdot-story-body h3{color:#000}
+    /* 開発ノートの Tok.DoT 記事と同じ配色 */
+    .tokdot-story-body{
+      --accent:#385b73;
+      --stripe:#759ab2;
+      --tint:#e7f0f6;
+      padding:32px 40px;
+      border:1px solid var(--line);
+      border-top:3px solid var(--stripe);
+      border-radius:16px;
+      background:linear-gradient(155deg,var(--tint),transparent 320px),var(--paper);
+      color:var(--ink);
+      overflow-wrap:anywhere;
+    }
+    .tokdot-story-body .tokdot-philosophy{
+      color:var(--accent);
+      font-size:clamp(17px,3vw,21px);
+      line-height:1.85;
+      margin:0;
+      padding-bottom:24px;
+      border-bottom:1px solid #d7e4ed;
+    }
+    .tokdot-story-body h3{
+      margin:40px 0 14px;
+      padding-left:12px;
+      border-left:4px solid var(--stripe);
+      font-size:21px;
+      line-height:1.5;
+      color:var(--accent);
+      text-wrap:balance;
+    }
+    .tokdot-philosophy + h3{margin-top:28px}
+    .tokdot-story-body p{margin:0 0 1.4em;line-height:2;text-wrap:pretty}
+    .tokdot-story-body p:has(strong){
+      margin:32px 0 14px;
+      padding-top:24px;
+      border-top:1px solid var(--tint);
+      color:var(--accent);
+      font-size:20px;
+    }
+    .tokdot-story-body p:has(strong) + p{margin-bottom:0}
+    .tokdot-story-body p:last-child{text-wrap:balance}
+    .tokdot-story-body .story-steps{
+      margin:28px 0;
+      font-size:clamp(21px,4vw,25px);
+      font-weight:700;
+      letter-spacing:.08em;
+      color:var(--accent);
+    }
+    .story-steps span{display:block}
+    .story-steps span:first-child{color:#215634}
+    .story-steps span:nth-child(2){color:#8f4e3d}
+    @media(max-width:600px){
+      .tokdot-story-body{padding:22px clamp(12px,4.8vw,18px)}
+      .tokdot-story-body h3{margin-top:32px;font-size:19px}
+      .tokdot-story-body .tokdot-philosophy{padding-bottom:20px}
+    }
+    @media(max-width:360px){
+      .tokdot-story-body h3{font-size:17px;padding-left:8px;letter-spacing:-.025em}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .tokdot-story-body{animation:story-enter .4s ease-out}
+      .story-steps.arrived span{animation:story-enter .55s ease-out backwards}
+      .story-steps.arrived span:nth-child(2){animation-delay:.25s}
+      .story-steps.arrived span:nth-child(3){animation-delay:.5s}
+      @keyframes story-enter{from{opacity:0;transform:translateY(8px)}}
+    }
+    .story-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:30px}
+    .story-links .app-link{margin-top:0;padding:4px 16px}
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +117,7 @@
       <p class="tokdot-philosophy">一人のユーザーであり続ける。<br>自分が使いたいと思う<br>アプリを、ひとつずつ。</p>
       <h3>「Tok.DoT（トックドット）」</h3>
       <p>初めてこの名前を見たとき、「どういう意味？」「変わった名前だね。」と思われるかもしれません。</p>
-      <p>Tok.DoTは、ものづくりへの想いを込めたブランドです。</p>
+      <p>Tok.DoTは、ものづくりへの想いを込めた、個人開発の小さなブランドです。</p>
       <p>この少し不思議な名前には、Tok.DoTが大切にしている「点」という考え方が込められています。</p>
 
       <h3>Tok と DoT</h3>
@@ -63,7 +130,7 @@
       <h3>「点」に込めた想い</h3>
       <p>Tok.DoTにとって、「点」は単なる数字ではありません。</p>
       <p>一点入った。<br>一匹釣れた。<br>昨日より少し上達した。</p>
-      <p>どれも、前へ進んだ証です。</p>
+      <p>どれも、自分が一歩前へ進んだ証です。</p>
       <p>どんな大きな成果も、始まりは小さな一つの点です。</p>
       <p>大切にしているのは、結果だけではありません。</p>
       <p>その瞬間に生まれる、一つひとつの「点」です。</p>
@@ -71,7 +138,7 @@
       <h3>Double Bite!! が教えてくれたこと</h3>
       <p>ワカサギ釣り用ダブルカウンターアプリ「Double Bite!!」を開発していたとき、忘れられない出来事がありました。</p>
       <p>起動アニメーションでは、湖底でワカサギがエサを「つん、つん」とつつく様子を描いていました。</p>
-      <p>そして、釣れた瞬間に氷上へ上がってくる場面を表現していました。</p>
+      <p>そして、釣れた瞬間に、ワカサギが氷上へと引き上げられる様子を表現していました。</p>
       <p>その制作途中、<br>背景が真っ白な氷上のシーンになった瞬間、</p>
       <p>ふと気付きます。</p>
       <p>「……これ、動物のテンの顔に見える。」</p>
@@ -85,7 +152,7 @@
 
       <h3>Tok.DoTが届けたい想い</h3>
       <p>届けたいのは、小さな「点」を積み重ねる楽しさです。</p>
-      <p>一点。<br>一匹。<br>一歩。</p>
+      <p class="story-steps"><span>一点。</span><span>一匹。</span><span>一歩。</span></p>
       <p>一つひとつは小さくても、未来へつながる大切な記録です。</p>
 
       <h3>Take Your Step.</h3>
@@ -97,11 +164,25 @@
       <p>だからこそ、大切にしたいのは、大きな成功ではなく、今日という一日に刻まれる小さな「点」です。</p>
       <p><strong>Take Your Step.</strong></p>
       <p>今日、あなたが踏み出すその一歩が、</p>
-      <p>あなただけの軌跡へと続く、<br>大切な一つの「点」になりますように。</p>
+      <p>いつか、あなただけの軌跡へとつながる、<br>大切な一つの「点」になりますように。</p>
     </div>
-    <a class="app-link" href="index.html#apps">アプリを見る <span aria-hidden="true">→</span></a>
+    <nav class="story-links" aria-label="関連ページ">
+      <a class="app-link" href="blog/index.html"><span aria-hidden="true">←</span>開発ノートを読む</a>
+      <a class="app-link" href="index.html"><span aria-hidden="true">←</span>アプリ一覧へ</a>
+    </nav>
   </main>
   <div data-site-footer></div>
+  <script>
+    const steps = document.querySelector(".story-steps");
+    if (steps && "IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        steps.classList.add("arrived");
+        observer.disconnect();
+      }, { rootMargin: "0px 0px -64px 0px" });
+      observer.observe(steps);
+    }
+  </script>
   <script src="assets/site-footer.js" defer></script>
   <script src="assets/fixed-bars.js" defer></script>
 </body>

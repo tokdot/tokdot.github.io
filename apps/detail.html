@@ -226,6 +226,105 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=BBH+Hegarty&amp;family=Comfortaa:wght@300..700&amp;family=Kosugi+Maru&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=RocknRoll+One&amp;family=Rubik+Doodle+Shadow&amp;family=Saira:ital,wght@0,100..900;1,100..900&amp;family=Seymour+One&amp;family=Yuji+Boku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="../assets/site-fonts.css">
   <link rel="stylesheet" href="../assets/site-interactions.css">
+  <style>
+    #content{--story-ink:var(--green);--story-tint:#edf5e6;--marker:#dff1ab}
+    #content[data-theme="smash"]{--story-ink:#215634}
+    #content[data-theme="double-bite"]{--story-ink:#8f4e3d;--story-tint:#fff0e6;--marker:#ffdbbc}
+    .story-heading{position:relative;padding-bottom:7px}
+    .section-next{
+      display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 4px 0 10px;
+      border:0;background:transparent;color:var(--story-ink);cursor:pointer;
+      font:inherit;font-size:14px;font-weight:700;white-space:nowrap
+    }
+    .section-next svg{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--story-tint)}
+    .section-next:is(:hover,:focus-visible) svg{background:var(--story-ink);color:white}
+    .section-next:focus-visible{outline:2px solid var(--story-ink);border-radius:22px}
+    @media(prefers-reduced-motion:no-preference){
+      .section-next.in-view svg{animation:section-nudge 1.6s ease-in-out 2}
+      @keyframes section-nudge{50%{transform:translateY(4px)}}
+    }
+    .story-heading::after{content:"";position:absolute;inset:auto 0 0;height:4px;border-radius:4px;background:var(--marker);transform-origin:left}
+    .about{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--story-tint),white 210px)}
+    .about::before{content:"";position:absolute;right:-36px;top:-20px;width:215px;height:136px;opacity:.09;pointer-events:none}
+    [data-theme="smash"] .about::before{transform:rotate(-22deg);border:3px solid var(--story-ink);background:linear-gradient(currentColor,currentColor) center/3px 100% no-repeat,linear-gradient(currentColor,currentColor) center/58% 3px no-repeat}
+    [data-theme="smash"] .about::after{content:"";position:absolute;right:8px;top:3px;width:124px;height:90px;border:3px solid var(--story-ink);opacity:.09;transform:rotate(-22deg);pointer-events:none}
+    [data-theme="double-bite"] .about::before{background:repeating-radial-gradient(ellipse closest-side,transparent 0 14px,var(--story-ink) 15px 17px,transparent 18px 25px)}
+    .about p{position:relative}
+    .about p+p{margin-top:1.1em}
+    .about strong{color:var(--story-ink);font-size:1.12em}
+    .about mark{color:inherit;font-weight:700;background:linear-gradient(-2deg,var(--marker) 78%,transparent 80%) left bottom/100% .65em no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+    .feature-card{position:relative}
+    .feature-card h3{color:var(--story-ink);font-size:17px}
+    .feature-card svg{display:block;padding:9px;width:44px;height:44px;background:var(--story-tint);border-radius:14px;color:var(--story-ink);margin-bottom:12px}
+    .feature-card::before{content:attr(data-number);position:absolute;right:16px;top:13px;color:var(--story-ink);opacity:.14;font:bold 44px/1 Georgia,serif}
+    @media(prefers-reduced-motion:no-preference){
+      .story-heading.arrived::after{animation:story-line .45s ease-out}
+      .about p.arrived,.feature-card.arrived{animation:story-rise .4s ease-out var(--delay,0s) backwards}
+      .about mark.arrived{animation:story-mark .55s ease-out .12s backwards}
+      @keyframes story-line{from{transform:scaleX(0)}}
+      @keyframes story-rise{from{opacity:0;transform:translateY(9px)}}
+      @keyframes story-mark{from{background-size:0% .65em}}
+      @media(hover:hover){
+        .feature-card{transition:transform .2s,box-shadow .2s}
+        .feature-card:hover{transform:translateY(-3px);box-shadow:0 7px 18px #26372a12}
+      }
+    }
+  </style>
+  <style>
+    .app-summary .brand-concept{
+      grid-column:1/-1;margin:0;padding-top:16px;border-top:1px solid #ffffff55;
+      text-align:center;text-wrap:balance;white-space:normal;letter-spacing:.04em
+    }
+    .app-summary[data-theme="double-bite"] .brand-concept{border-color:#8f4e3d33}
+    .app-summary .kind{word-break:auto-phrase}
+    @media(min-width:651px){.app-summary .actions{grid-area:1/3}}
+    .gallery figcaption{font-size:14px;line-height:1.55;text-align:center;text-wrap:balance;color:var(--story-ink)}
+    .gallery{scroll-padding-inline:2px}
+    .gallery-nav:not([hidden]){
+      display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,16px);
+      margin-top:5px;color:var(--story-ink);font-size:14px
+    }
+    .gallery-nav button{
+      display:grid;place-items:center;width:44px;height:44px;cursor:pointer;
+      border:0;border-radius:50%;background:var(--story-tint);color:inherit;font-size:21px
+    }
+    .gallery-nav button:disabled{opacity:.45;cursor:default}
+    .gallery-nav button:enabled:hover{background:var(--story-ink);color:white}
+    .gallery-nav output{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+    .gallery-nav .swipe-hint{display:none}
+    @media(pointer:coarse){
+      .gallery-nav .swipe-hint{display:inline}
+      .gallery-nav .scroll-hint{display:none}
+    }
+    .app-stories{
+      padding:20px clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:16px;
+      background:linear-gradient(150deg,var(--story-tint),#fff 75%);color:var(--story-ink)
+    }
+    .app-stories h2{margin:0 0 10px;font-size:18px;line-height:1.55}
+    .app-stories a{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:13px 0;border-top:1px solid var(--line);text-decoration:none;
+      font-weight:700;font-size:16px;line-height:1.65;overflow-wrap:anywhere
+    }
+    .app-stories a:hover{text-decoration:underline;text-underline-offset:4px}
+    .app-stories time{display:block;color:#59665d;font-size:13px;font-weight:400}
+    .app-stories a:last-child{justify-content:flex-end;font-size:14px;padding-bottom:0}
+    .app-stories a:focus-visible,.gallery-nav button:focus-visible{outline:2px solid var(--story-ink);outline-offset:2px}
+    .featured-game{background:linear-gradient(135deg,#fff6eb,#fff);display:grid;grid-template-columns:1fr 96px;column-gap:14px;align-content:start}
+    .featured-game svg,.featured-game h3,.featured-game p{grid-column:1}
+    .featured-game .game-preview{grid-area:1/2/4/3;align-self:center;padding:0;border:1px solid #e7d6c3;border-radius:12px;overflow:hidden;cursor:zoom-in}
+    .game-preview img{display:block;width:100%;height:auto}
+    .featured-game::before{right:128px}
+    .app-closing{margin-top:32px;padding:32px 14px;text-align:center;background:var(--story-tint);border-radius:20px}
+    .app-closing p{font-size:clamp(17px,4vw,22px);font-weight:700;letter-spacing:.03em;margin:0 0 16px;color:var(--story-ink)}
+    .app-closing .action{min-height:46px;padding:8px 24px;background:var(--story-ink)}
+    .app-closing .action:hover{background:var(--story-ink);filter:brightness(.88)}
+    @media(max-width:400px),(min-width:651px) and (max-width:785px){
+      .featured-game p{grid-column:1/-1}
+      .featured-game .game-preview{grid-row:1/3;width:66px;justify-self:end;margin-bottom:12px}
+      .featured-game::before{right:96px}
+    }
+  </style>
 </head>
 <body>
   <header class="topbar"><div class="top-inner"><a class="brand" href="../index.html"><img class="brand-icon" src="smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="../index.html">← アプリ一覧へ</a></div></header>
@@ -548,7 +647,31 @@
     }
     async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
     function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html">アプリ一覧へ戻る</a></p></div>`}
-    function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>`<article class="feature-card"><h3>${escapeHtml(feature.title||'')}</h3><p>${escapeHtml(feature.description||'')}</p></article>`).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><div class="app-icon-group"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><span class="free-label">無料</span></div><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.kind||'アプリ')}</div>${concept}</div><div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div><section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div>${screenshots?`<div class="gallery">${screenshots}</div>`:'<p class="no-image">No image</p>'}</section><section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${(app.features||[]).length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`}
+    function renderApp(app){document.title=`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>{
+      const preview=feature.preview && (app.screenshots||[]).find(image=>image.src===feature.preview);
+      return `<article class="feature-card${preview?' featured-game':''}">
+        <h3>${escapeHtml(feature.title||'')}</h3>
+        <p>${escapeHtml(feature.description||'')}</p>
+        ${preview?`<button class="game-preview" type="button" aria-label="画像を拡大表示: ${escapeHtml(preview.alt)}"><img loading="lazy" src="${escapeHtml(assetPath(preview.src))}" alt="${escapeHtml(preview.alt)}"></button>`:''}
+      </article>`;
+    }).join('');const notes=(app.notes||[]).map(note=>`<div class="note">${escapeHtml(note)}</div>`).join('');const brandLockup=app.brandName?`<div class="maker-lockup"><span class="maker-brand-name">${escapeHtml(app.brandName).replace('.', '<span class="maker-dot-accent">.</span>')}</span><span class="maker-brand-tagline">${escapeHtml(app.brandTagline||'')}</span></div>`:'';const concept=app.concept?`<p class="brand-concept">${escapeHtml(app.concept)}</p>`:'';content.innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　${escapeHtml(app.name)}</p><section class="app-summary" data-theme="${escapeHtml(app.theme||'default')}"><div class="app-icon-group"><img class="app-icon" src="${escapeHtml(assetPath(app.icon))}" alt="${escapeHtml(app.name)} アイコン"><span class="free-label">無料</span></div><div class="app-heading">${brandLockup}<h1 class="${appNameClass(app)}">${appNameHtml(app)}</h1>${app.developer&&!app.brandName?`<div class="developer">${escapeHtml(app.developer)}</div>`:''}${app.tagline?`<p class="tagline">${escapeHtml(app.tagline)}</p>`:''}<div class="kind">${escapeHtml(app.detailKind||app.kind||'アプリ')}</div></div>${concept}<div class="actions">${links||'<span class="action secondary">配信リンク未設定</span>'}</div></section><div class="app-facts"><div class="fact"><strong>${escapeHtml(app.category||'—')}</strong><span>カテゴリ</span></div><div class="fact"><strong>${escapeHtml(app.kind||'—')}</strong><span>アプリの種類</span></div><div class="fact"><strong>${escapeHtml(app.developer||'個人開発')}</strong><span>開発者</span></div></div><section class="section"><div class="section-title"><h2>アプリ画像</h2><span>APP PREVIEW</span></div>${screenshots?`<div class="gallery">${screenshots}</div>`:'<p class="no-image">No image</p>'}</section><section class="section"><div class="section-title"><h2>アプリについて</h2></div><div class="about"><p>${escapeHtml(app.description||app.summary||'')}</p></div></section>${features?`<section class="section"><div class="section-title"><h2>機能紹介</h2><span>${(app.features||[]).length} FEATURES</span></div><div class="feature-grid">${features}</div></section>`:''}${notes?`<section class="section"><div class="section-title"><h2>ご利用上の注意</h2></div><div class="notes">${notes}</div></section>`:''}`;
+    const launch=content.querySelector('.app-summary .action.primary');
+    if(launch && app.closingMessage){
+      const closing=document.createElement('section');
+      closing.className='app-closing';
+      const message=document.createElement('p');
+      message.textContent=app.closingMessage;
+      const button=launch.cloneNode(false);
+      button.textContent=app.name+' を開く ↗';
+      closing.append(message,button);
+      content.append(closing);
+    }
+    const game=content.querySelector('.game-preview');
+    if(game){
+      const original=Array.from(content.querySelectorAll('.gallery-image img')).find(img=>img.src===game.querySelector('img').src);
+      if(original) game.addEventListener('click',()=>original.closest('button').click());
+    }
+    }
     function fitAppFactValues(){
       content.querySelectorAll('.app-facts .fact strong').forEach(factValue=>{
         factValue.style.fontSize='';
@@ -571,7 +694,7 @@
     window.addEventListener('resize',fitAppFactValues);
     if(document.fonts)document.fonts.ready.then(fitAppFactValues);
 
-    content.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const appLink=event.target.closest('.app-summary .actions a.action.primary');if(appLink&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();appLaunchOpen.href=appLink.href;appLaunchDialog.showModal();return}const trigger=event.target.closest('.gallery-image');if(!trigger)return;const triggers=[...content.querySelectorAll('.gallery-image')];showLightboxImage(triggers.indexOf(trigger));lockLightboxPageScroll();imageLightbox.showModal()});
+    content.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const appLink=event.target.closest('.app-summary .actions a.action.primary, .app-closing a.action.primary');if(appLink&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();appLaunchOpen.href=appLink.href;appLaunchDialog.showModal();return}const trigger=event.target.closest('.gallery-image');if(!trigger)return;const triggers=[...content.querySelectorAll('.gallery-image')];showLightboxImage(triggers.indexOf(trigger));lockLightboxPageScroll();imageLightbox.showModal()});
     document.querySelector('.app-launch-dialog-close').addEventListener('click',()=>appLaunchDialog.close());
     appLaunchDialog.addEventListener('click',event=>{if(event.target===appLaunchDialog)appLaunchDialog.close()});
     appLaunchOpen.addEventListener('click',()=>appLaunchDialog.close());
@@ -730,7 +853,180 @@
       imageLightboxPrevious.hidden=true;
       imageLightboxNext.hidden=true;
     });
-    loadApp();
+    function setupGalleryNavigation(){
+      const gallery=content.querySelector('.gallery');
+      if(!gallery || gallery.children.length<2) return;
+      const items=gallery.children;
+      const nav=document.createElement('div');
+      nav.className='gallery-nav';
+      nav.innerHTML=`<button type="button" aria-label="前の画像へ">←</button>
+        <span class="swipe-hint">横にスワイプ</span><span class="scroll-hint">横にスクロール</span>
+        <output aria-label="表示中の画像"></output>
+        <button type="button" aria-label="次の画像へ">→</button>`;
+      gallery.after(nav);
+      const [prev,next]=nav.querySelectorAll('button');
+      const range=nav.querySelector('output');
+      function step(){
+        return items[1].getBoundingClientRect().left-items[0].getBoundingClientRect().left;
+      }
+      function update(){
+        const max=gallery.scrollWidth-gallery.clientWidth;
+        nav.hidden=max<=1;
+        if(nav.hidden) return;
+        const left=Math.max(0,Math.min(max,gallery.scrollLeft));
+        prev.disabled=left<=1;
+        next.disabled=left>=max-1;
+        const width=step();
+        const first=Math.round(left/width)+1;
+        const last=Math.min(items.length,Math.round((left+gallery.clientWidth)/width));
+        const label=(last>first ? first+'–'+last : first)+' / '+items.length;
+        if(range.value!==label) range.value=label;
+      }
+      function move(direction){
+        const width=step();
+        const position=gallery.scrollLeft/width;
+        const target=direction>0 ? Math.floor(position+.01)+1 : Math.ceil(position-.01)-1;
+        gallery.scrollTo({left:target*width,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      }
+      prev.addEventListener('click',()=>move(-1));
+      next.addEventListener('click',()=>move(1));
+      gallery.addEventListener('scroll',update,{passive:true});
+      window.addEventListener('resize',update);
+      update();
+    }
+
+    async function loadAppStories(){
+      const features=content.querySelector('.feature-grid')?.closest('.section');
+      if(!features) return;
+      try{
+        const response=await fetch('../blog/articles.json');
+        if(!response.ok) return;
+        const articles=await response.json();
+        const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+        const matches=articles.filter(item=>item.category===appId && item.date<=today && item.title && item.file)
+          .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+        if(!matches.length) return;
+        const section=document.createElement('section');
+        section.className='section app-stories';
+        section.innerHTML=`<h2>このアプリが生まれるまで</h2>
+          ${matches.map(item=>`<a href="../blog/index.html#${encodeURIComponent(item.file)}">
+            <span><time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>${escapeHtml(item.title)}</span>
+            <span aria-hidden="true">→</span></a>`).join('')}
+          <a href="../blog/index.html">開発ノート一覧へ <span aria-hidden="true">→</span></a>`;
+        features.after(section);
+      }catch(error){
+        console.warn('関連する開発ノートを読み込めませんでした。',error);
+      }
+    }
+
+    function addSectionLinks(){
+      const motion=matchMedia('(prefers-reduced-motion: reduce)');
+      const observer=!motion.matches && 'IntersectionObserver' in window
+        ? new IntersectionObserver(entries=>{
+            for(const entry of entries){
+              if(!entry.isIntersecting) continue;
+              entry.target.classList.add('in-view');
+              observer.unobserve(entry.target);
+            }
+          },{rootMargin:'0px 0px -60px 0px'})
+        : null;
+      for(const [source,destination,label] of [
+        ['.gallery,.no-image','.about','アプリについて'],
+        ['.about','.feature-grid','機能紹介へ']
+      ]){
+        const row=content.querySelector(source)?.closest('.section')?.querySelector('.section-title');
+        const heading=content.querySelector(destination)?.closest('.section')?.querySelector('h2');
+        if(!row||!heading) continue;
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='section-next';
+        button.textContent=label;
+        button.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>');
+        button.addEventListener('click',()=>{
+          const headerBottom=document.querySelector('.topbar').getBoundingClientRect().bottom;
+          heading.tabIndex=-1;
+          heading.focus({preventScroll:true});
+          window.scrollBy({top:heading.parentElement.getBoundingClientRect().top-headerBottom-16,
+            behavior:motion.matches?'instant':'smooth'});
+        });
+        row.querySelector('span')?.remove();
+        row.append(button);
+        observer?.observe(button);
+      }
+    }
+
+    function decorateDetails(){
+      const about=content.querySelector('.about');
+      const description=about.textContent;
+      const paragraphs=description.split(/\r?\n\r?\n/);
+      about.replaceChildren();
+      paragraphs.forEach((text,index)=>{
+        const p=document.createElement('p');
+        const lead=index===0 ? text.match(/^.*?。/)?.[0] : '';
+        if(lead){
+          const strong=document.createElement('strong');
+          strong.textContent=lead;
+          p.append(strong);
+          text=text.slice(lead.length);
+        }
+        const parts=text.split(/(「今、何点だっけ？」|ポイント盤をタップ|水面に波紋が広がります|「2連掛け」|『誘いの名人』)/);
+        parts.forEach((part,i)=>{
+          if(i%2===0) p.append(part);
+          else{
+            const mark=document.createElement('mark');
+            mark.textContent=part;
+            p.append(mark);
+          }
+        });
+        if(index) about.append('\n\n');
+        about.append(p);
+      });
+
+      const icons=[
+        [/エントリー/,'M14 4H4v16h16V10 M10 14l1-4 8-8 3 3-8 8z'],
+        [/試合画面/,'M2 5h20v14H2z M12 5v14 M2 8h20M2 16h20 M6 8v8M18 8v8M6 12h12'],
+        [/得点/,'M3 5h18v14H3z M12 5v14 M6 10l2-1v6 M16 9h2v6h-2z'],
+        [/天気/,'M5 13a5 5 0 1 1 9-5 M9 2v1M2 10h1M3 4l1 1M15 4l1-1 M8 20a4 4 0 0 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z'],
+        [/カラー|カスタマイズ/,'M12 2a10 10 0 1 0 0 20c5 0-2-7 4-7 9 0 7-13-4-13z M7 10h.4M11 6h.4M16 8h.4M7 15h.4'],
+        [/左右/,'M2 5h20v14H2z M12 5v14 M5 12h4M7 10v4M15 12h4M17 10v4'],
+        [/シングル/,'M5 4h14v16H5z M9 12h6M12 9v6'],
+        [/分析/,'M3 3v18h18M8 16v-5M13 16V5M18 16V9'],
+        [/メッセージ/,'M4 4h16v13H10l-6 4z M8 9h8M8 13h5'],
+        [/誘いの名人/,'M9 17V6l11-3v12 M9 10l11-3 M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0 M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0'],
+        [/タイマー/,'M12 5a8 8 0 1 0 .01 0M10 2h4M12 2v3M18 7l2-2M12 9v4l3 2']
+      ];
+      content.querySelectorAll('.feature-card').forEach((card,i)=>{
+        const title=card.querySelector('h3').textContent;
+        const path=icons.find(([pattern])=>pattern.test(title))?.[1] || 'M4 12l5 5L20 6';
+        card.dataset.number=String(i+1).padStart(2,'0');
+        card.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>');
+      });
+      content.querySelectorAll('.about,.feature-grid').forEach(block=>{
+        block.closest('.section').querySelector('h2').classList.add('story-heading');
+      });
+      if(!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const observer=new IntersectionObserver(entries=>{
+        let delay=0;
+        for(const {target,isIntersecting} of entries){
+          if(!isIntersecting) continue;
+          if(target.matches('.feature-card')){
+            target.style.setProperty('--delay',Math.min(delay,240)+'ms');
+            delay+=80;
+          }
+          target.classList.add('arrived');
+          observer.unobserve(target);
+        }
+      });
+      content.querySelectorAll('.story-heading,.about p,.about mark,.feature-card').forEach(el=>observer.observe(el));
+    }
+    loadApp().then(()=>{
+      if(content.querySelector('.about')){
+        addSectionLinks();
+        decorateDetails();
+        setupGalleryNavigation();
+        loadAppStories();
+      }
+    });
   </script>
   <script src="../assets/site-footer.js" defer></script>
   <script src="../assets/fixed-bars.js" defer></script>
