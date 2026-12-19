@@ -371,6 +371,95 @@
         flex: none;
       }
 
+      button.card-preview-link {
+        position: relative;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        cursor: zoom-in;
+      }
+
+      .card-preview-link svg {
+        position: absolute;
+        right: -4px;
+        bottom: -4px;
+        width: 23px;
+        height: 23px;
+        padding: 4px;
+        color: var(--green);
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 1px 5px #16211940;
+        pointer-events: none;
+      }
+
+      html:has(#preview-dialog[open]) { overflow: hidden; }
+
+      #preview-dialog {
+        --preview-color: var(--green);
+        --preview-tint: var(--green-soft);
+        width: min(438px, calc(100% - 28px));
+        max-width: none;
+        max-height: calc(100dvh - 24px);
+        padding: 16px 18px 22px;
+        border: 0;
+        border-radius: 22px;
+        color: var(--preview-color);
+        background: linear-gradient(var(--preview-tint), white 46%);
+        box-shadow: 0 14px 48px #10261e38;
+        text-align: center;
+        overscroll-behavior: contain;
+      }
+
+      #preview-dialog[data-theme="double-bite"] {
+        --preview-color: #8f4e3d;
+        --preview-tint: #ffede3;
+      }
+
+      #preview-dialog::backdrop {
+        background: #16211980;
+        backdrop-filter: blur(3px);
+      }
+
+      #preview-title h3 {
+        margin: 0 30px 14px;
+        font-size: 22px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+
+      #preview-close {
+        position: absolute;
+        top: 8px;
+        right: 6px;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        background: transparent;
+        border-radius: 50%;
+        color: inherit;
+        font-size: 24px;
+        cursor: pointer;
+      }
+
+      #preview-close:hover { background: #ffffffa8; }
+      #preview-image-link { display: block; width: fit-content; margin: auto; }
+      #preview-image-link img {
+        display: block;
+        max-width: 100%;
+        max-height: 55vh;
+        max-height: clamp(100px, calc(100dvh - 225px), 420px);
+        border-radius: 12px;
+      }
+
+      #preview-dialog p { margin: 12px 0; font-size: 14px; }
+      #preview-dialog .detail-button { background: var(--preview-color); }
+      #preview-dialog .detail-button:hover { filter: brightness(.88); }
+      #preview-dialog :focus-visible, .card-preview-link:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+      }
+
       .card-preview {
         display: block;
         width: 100%;
@@ -474,6 +563,7 @@
 
       .card-desc {
         flex-grow: 1;
+        white-space: pre-line;
         font-size: 11px;
         line-height: 1.8;
         color: #656d65;
@@ -1029,6 +1119,14 @@
       <div data-site-footer></div>
     </div>
 
+    <dialog id="preview-dialog" aria-labelledby="preview-title" aria-describedby="preview-hint">
+      <button type="button" id="preview-close" aria-label="閉じる" autofocus>×</button>
+      <div id="preview-title" class="app-heading"></div>
+      <a id="preview-image-link"><img alt=""></a>
+      <p id="preview-hint">画像をタップして詳細を見る</p>
+      <a class="detail-button">アプリ詳細へ</a>
+    </dialog>
+
     <script>
       // 1月から順に、季節をイメージしたアクセント色
       const introMonthlyColors = [
@@ -1057,6 +1155,68 @@
 
       const grid = document.getElementById("app-grid");
       const search = document.getElementById("search");
+
+      const previewDialog = document.getElementById("preview-dialog");
+      const previewLink = document.getElementById("preview-image-link");
+      const previewImage = previewLink.querySelector("img");
+      let previewTrigger;
+      let previewMotion;
+      let previewClosing = false;
+
+      function animatePreview(closing) {
+        previewMotion?.cancel();
+        if (!previewDialog.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const from = previewTrigger.getBoundingClientRect();
+        const to = previewDialog.getBoundingClientRect();
+        const dx = from.left + from.width / 2 - to.left - to.width / 2;
+        const dy = from.top + from.height / 2 - to.top - to.height / 2;
+        const small = { transform: `translate(${dx}px,${dy}px) scale(${from.width / to.width})`, opacity: 0.25 };
+        const full = { transform: "none", opacity: 1 };
+        previewMotion = previewDialog.animate(closing ? [full, small] : [small, full], {
+          duration: closing ? 190 : 280,
+          easing: closing ? "ease-in" : "cubic-bezier(.2,.75,.25,1)"
+        });
+        return previewMotion;
+      }
+
+      grid.addEventListener("click", (event) => {
+        const trigger = event.target.closest("button.card-preview-link");
+        if (!trigger || previewDialog.open) return;
+        const card = trigger.closest(".app-card");
+        const image = trigger.querySelector("img");
+        const detail = card.querySelector(".detail-button");
+        previewTrigger = trigger;
+        previewDialog.dataset.theme = card.querySelector(".card-desc").dataset.theme;
+        document.getElementById("preview-title").replaceChildren(card.querySelector(".app-heading h3").cloneNode(true));
+        previewImage.src = image.src;
+        previewImage.alt = image.alt + "の詳細を見る";
+        previewLink.href = previewDialog.querySelector(".detail-button").href = detail.href;
+        previewDialog.showModal();
+        animatePreview(false);
+      });
+
+      function closePreview() {
+        if (previewClosing || !previewDialog.open) return;
+        previewClosing = true;
+        const finish = () => {
+          previewDialog.close();
+          previewClosing = false;
+        };
+        const motion = animatePreview(true);
+        if (motion) motion.finished.then(finish, finish);
+        else finish();
+      }
+
+      previewDialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closePreview();
+      });
+      previewDialog.addEventListener("click", (event) => {
+        if (!event.target.closest("a")) closePreview();
+      });
+      window.addEventListener("pagehide", () => {
+        if (previewDialog.open) previewDialog.close();
+      });
 
       // カテゴリ絞り込みボタンを作る
       function renderFilters() {
@@ -1162,9 +1322,14 @@
                   <h3 class="${appNameClass(app)}">${appNameHtml(app)}</h3>
                   <div class="developer">${app.developer}<br><span class="card-kind">${app.kind}</span></div>
                 </div>
-                <a class="card-preview-link" href="apps/detail.html?id=${encodeURIComponent(app.id)}"><img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面" onerror="showCardPreviewFallback(this)"></a>
+                <button type="button" class="card-preview-link" aria-label="${app.name} の画像を拡大" aria-haspopup="dialog" aria-controls="preview-dialog">
+                  <img class="card-preview" src="apps/${app.id}/assets/preview-00.png" alt="${app.name} アプリ画面" onerror="showCardPreviewFallback(this)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/>
+                  </svg>
+                </button>
               </div>
-              <div class="card-category">${app.category} · ${app.kind}</div>
+              <div class="card-category">${app.category} · Webアプリ</div>
               <p class="card-desc" data-theme="${app.theme || 'default'}">${(app.summary || '').replace(/^([^。]+。)(?=.)/, '<strong>$1</strong>')}</p>
               <div class="card-bottom">
                 <span class="maker-tag"><span class="maker-dot"></span>Indie made</span>

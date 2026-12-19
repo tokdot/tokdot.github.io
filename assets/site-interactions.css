@@ -55,6 +55,8 @@ button:active {
   justify-content: center;
   gap: 6px;
   min-height: 44px;
+  position: relative;
+  isolation: isolate;
   padding: 0 clamp(8px, 2vw, 18px);
   border-radius: 99px;
   cursor: pointer;
@@ -66,21 +68,37 @@ button:active {
   text-decoration: none;
 }
 
-.footer-inner .footer-brand {
+.footer-inner .footer-brand::before,
+.footer-inner .ofuse-trigger::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.footer-inner .footer-brand::before {
   background: #eaf3f8;
+}
+
+.footer-inner .footer-brand {
   color: #345970;
 }
 
-.footer-inner .ofuse-trigger {
+.footer-inner .ofuse-trigger::before {
   background: #fff0e9;
+}
+
+.footer-inner .ofuse-trigger {
   color: #913e31;
 }
 
-.footer-inner .footer-brand:hover { background: #d7e9f3; }
-.footer-inner .ofuse-trigger:hover { background: #ffded2; }
+.footer-inner .footer-brand:hover::before { background: #d7e9f3; }
+.footer-inner .ofuse-trigger:hover::before { background: #ffded2; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .footer-inner .footer-brand, .footer-inner .ofuse-trigger {
+  .footer-inner .footer-brand::before, .footer-inner .ofuse-trigger::before {
     transition: background-color .2s;
   }
 }
@@ -123,12 +141,18 @@ button:active {
   letter-spacing: 0;
 }
 
+@media (min-width: 421px) and (max-width: 680px) {
+  .footer-inner .footer-brand, .footer-inner .ofuse-trigger {
+    padding-inline: max(12px, 2vw + 2px);
+  }
+}
+
 @media (max-width: 420px) {
   .footer-inner .footer-brand, .footer-inner .ofuse-trigger {
     font-size: 13px;
     letter-spacing: 0;
     gap: 4px;
-    padding: 0 6px;
+    padding-inline: clamp(10px, 20vw - 66px, 12px);
   }
 }
 
@@ -136,19 +160,14 @@ button:active {
   .footer-inner .footer-brand, .footer-inner .ofuse-trigger {
     flex-direction: column;
     gap: 1px;
-    padding: 0 5px;
+    padding-inline: clamp(6px, 20vw - 58px, 12px);
     border-radius: 13px;
   }
 }
 
-@media (max-width: 340px) {
-  .footer .footer-inner { width: calc(100% - 16px); }
-  .footer-inner .footer-brand, .footer-inner .ofuse-trigger {
-    padding-inline: 4px;
-  }
-}
-
 @media (max-width: 680px) {
+  .footer .footer-inner { width: calc(100% - 16px); }
+  .terms-trigger small { font-size: 11px; }
   .footer-inner > span:nth-child(2),
   .footer-inner > .terms-trigger {
     white-space: nowrap;
@@ -300,6 +319,11 @@ button:active {
 #ofuse-dialog .ofuse-example + .ofuse-example {
   color: #79500e;
   background: linear-gradient(transparent 60%, #ffebaa 60% 91%, transparent 91%);
+}
+
+#ofuse-dialog .ofuse-example:nth-of-type(3) {
+  color: #285b46;
+  background: linear-gradient(transparent 60%, #cceedd 60% 91%, transparent 91%);
 }
 
 #ofuse-dialog .ofuse-dialog-note {

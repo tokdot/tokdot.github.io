@@ -43,7 +43,9 @@
       </svg>
       <h2 id="ofuse-dialog-title">感想・応援を<wbr>ありがとうございます</h2>
       <p>アプリを使ってくださることが、<br>何よりの励みになっています。</p>
-      <p><span class="ofuse-example">「使ってみたよ」</span><span class="ofuse-example">「便利だったよ」</span><br>そんなひと言がうれしいです。</p>
+      <p><span class="ofuse-example">「使ってみたよ」</span><span class="ofuse-example">「便利だったよ」</span><br>
+        <span class="ofuse-example">「こんな機能があったらいいな」</span></p>
+      <p>そんなひと言がうれしいです。</p>
       <p class="ofuse-dialog-note">感想だけでも、お気軽にどうぞ。<br>メッセージのみは200文字以内です。<br>支援は任意です。</p>
       <a class="ofuse-dialog-link" href="https://ofuse.me/o?uid=142822" target="_blank" rel="noopener noreferrer">感想・応援を送る ↗</a>
       <p class="ofuse-dialog-disclosure">外部サービス「OFUSE」が開きます。</p>
