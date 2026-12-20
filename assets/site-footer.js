@@ -13,6 +13,8 @@
 
   const siteRoot = new URL("../", currentScript.src);
   const blogUrl = new URL("blog/index.html", siteRoot).href;
+  const month = String(new Date().getMonth() + 1).padStart(2, "0");
+  const tenUrl = new URL(`assets/Ten-chan/Ten-chan_${month}.webp`, siteRoot).href;
 
   mount.innerHTML = `
     <footer class="footer">
@@ -38,9 +40,7 @@
 
     <dialog class="ofuse-dialog" id="ofuse-dialog" aria-labelledby="ofuse-dialog-title">
       <button class="ofuse-dialog-close" type="button" aria-label="閉じる">×</button>
-      <svg class="ofuse-heart" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-        <path d="M12 20.5C10 19 2.5 14 2.5 8.5A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.2c0 5.5-7.5 10.5-9.5 12Z"/>
-      </svg>
+      <img class="ofuse-ten" src="${tenUrl}" alt="てんちゃん" width="88" height="88" loading="lazy">
       <h2 id="ofuse-dialog-title">感想・応援を<wbr>ありがとうございます</h2>
       <p>アプリを使ってくださることが、<br>何よりの励みになっています。</p>
       <p><span class="ofuse-example">「使ってみたよ」</span><span class="ofuse-example">「便利だったよ」</span><br>

@@ -12,8 +12,8 @@
   <meta name="theme-color" content="#f6f7f5">
   <meta name="application-name" content="Tok.DoT公式サイト">
   <meta name="apple-mobile-web-app-title" content="Tok.DoT公式サイト">
-  <link rel="icon" type="image/png" sizes="512x512" href="apps/smash/assets/smash-icon-512.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="apps/smash/assets/smash-icon-512.png">
+  <link rel="icon" type="image/webp" sizes="512x512" href="apps/smash/assets/smash-icon-512.webp">
+  <link rel="apple-touch-icon" sizes="512x512" href="apps/smash/assets/smash-icon-512.webp">
   <meta name="description" content="Tok.DoTという名前に込めた思いをご紹介します。">
   <title>Tok.DoTに込めた思い</title>
   <style>
@@ -72,6 +72,20 @@
     }
     .tokdot-story-body p:has(strong) + p{margin-bottom:0}
     .tokdot-story-body p:last-child{text-wrap:balance}
+    .character-intro span{display:inline-block}
+    .story-characters{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:4px 16px;
+      margin:30px 0 40px;
+      text-align:center;
+      color:#675d4f;
+      font-size:14px;
+    }
+    .story-characters-title{flex-basis:100%;font-size:13px;font-weight:500;letter-spacing:.06em}
+    .story-characters figure{margin:0;width:min(140px,calc(50% - 8px))}
+    .story-characters img{display:block;width:100%;height:auto}
     .tokdot-story-body .story-steps{
       margin:28px 0;
       font-size:clamp(21px,4vw,25px);
@@ -92,6 +106,7 @@
     }
     @media(prefers-reduced-motion:no-preference){
       .tokdot-story-body{animation:story-enter .4s ease-out}
+      .story-characters.arrived{animation:story-enter .65s ease-out backwards}
       .story-steps.arrived span{animation:story-enter .55s ease-out backwards}
       .story-steps.arrived span:nth-child(2){animation-delay:.25s}
       .story-steps.arrived span:nth-child(3){animation-delay:.5s}
@@ -107,7 +122,7 @@
   <link rel="stylesheet" href="assets/site-interactions.css">
 </head>
 <body>
-  <header class="topbar"><div class="top-inner"><a class="brand" href="index.html"><img class="brand-icon" src="apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="index.html">← アプリ一覧へ</a></div></header>
+  <header class="topbar"><div class="top-inner"><a class="brand" href="index.html"><img class="brand-icon" src="apps/smash/assets/smash-icon-512.webp" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="index.html">← アプリ一覧へ</a></div></header>
   <main>
     <h2 class="tokdot-title">
       <span class="tokdot-title-name">Tok<span class="tokdot-dot">.</span>DoT</span>
@@ -139,16 +154,22 @@
       <p>ワカサギ釣り用ダブルカウンターアプリ「Double Bite!!」を開発していたとき、忘れられない出来事がありました。</p>
       <p>起動アニメーションでは、湖底でワカサギがエサを「つん、つん」とつつく様子を描いていました。</p>
       <p>そして、釣れた瞬間に、ワカサギが氷上へと引き上げられる様子を表現していました。</p>
-      <p>その制作途中、<br>背景が真っ白な氷上のシーンになった瞬間、</p>
-      <p>ふと気付きます。</p>
+      <p>あるとき、画面が真っ白な氷上のシーンに切り替わった瞬間、ふと思ったんです。</p>
       <p>「……これ、動物のテンの顔に見える。」</p>
       <p>もちろん、最初から狙っていたわけではありません。</p>
-      <p>でも、その偶然に気付いた瞬間、</p>
-      <p>「テン」と「点（てん）」</p>
-      <p>という二つの言葉が重なりました。</p>
-      <p>Tok.DoTに込めた「点」という想いと、偶然生まれた「テン」。</p>
-      <p>まるでその想いに、新しい意味が加わったような出来事でした。</p>
-      <p>それ以来、「テン」はTok.DoTの小さなシンボルとして、ブランドを見守る存在になっています。</p>
+      <p>画面の中に見つけた「テン」と、Tok.DoTの名前に込めた「点（てん）」が、思いがけず重なりました。</p>
+      <p class="character-intro">こうして生まれたのが、<span>てんちゃんとドットくんです。</span></p>
+      <div class="story-characters" role="group" aria-labelledby="characters-title">
+        <span class="story-characters-title" id="characters-title">Tok.DoT 公式マスコット</span>
+        <figure>
+          <img src="assets/Ten-chan/TokDoT_Ten-chan_Official_.webp" width="1024" height="1024" loading="lazy" alt="桜の髪飾りをつけたテン">
+          <figcaption>てんちゃん</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/Dot-kun/TokDoT_Dot-kun_Official_.webp" width="1024" height="1024" loading="lazy" alt="しっぽを横に添えて座るテン">
+          <figcaption>ドットくん</figcaption>
+        </figure>
+      </div>
 
       <h3>Tok.DoTが届けたい想い</h3>
       <p>届けたいのは、小さな「点」を積み重ねる楽しさです。</p>
@@ -173,14 +194,15 @@
   </main>
   <div data-site-footer></div>
   <script>
-    const steps = document.querySelector(".story-steps");
-    if (steps && "IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        steps.classList.add("arrived");
-        observer.disconnect();
+    if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("arrived");
+          observer.unobserve(entry.target);
+        }
       }, { rootMargin: "0px 0px -64px 0px" });
-      observer.observe(steps);
+      document.querySelectorAll(".story-characters, .story-steps").forEach(item => observer.observe(item));
     }
   </script>
   <script src="assets/site-footer.js" defer></script>

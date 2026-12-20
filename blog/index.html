@@ -12,8 +12,8 @@
   <meta name="theme-color" content="#f6f7f5">
   <meta name="application-name" content="Tok.DoT公式サイト">
   <meta name="apple-mobile-web-app-title" content="Tok.DoT公式サイト">
-  <link rel="icon" type="image/png" sizes="512x512" href="../apps/smash/assets/smash-icon-512.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="../apps/smash/assets/smash-icon-512.png">
+  <link rel="icon" type="image/webp" sizes="512x512" href="../apps/smash/assets/smash-icon-512.webp">
+  <link rel="apple-touch-icon" sizes="512x512" href="../apps/smash/assets/smash-icon-512.webp">
   <meta name="description" content="アプリづくりの中で感じたことや、失敗から得た気づき・発見を綴っています。">
   <title>Tok.DoT 開発ノート</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,34 @@
     .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-size:14px;font-weight:800}
     .back-link{font-size:11px;color:#667166;text-decoration:none}
     main{width:min(760px,calc(100% - 40px));margin:auto;padding:34px 0 40px}
-    .page-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;letter-spacing:-.03em}
+    .page-title{position:relative;width:fit-content;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;letter-spacing:-.03em}
+    .note-heading{display:flex;align-items:center;gap:118px}
+    .note-heading .page-title{flex:none}
+    .blog-dot{position:absolute;left:calc(100% + 32px);top:50%;transform:translateY(-50%)}
+    .dot-comment{
+      position:relative;max-width:100%;min-width:0;padding:6px 12px;
+      background:#fffdfa;border:1px solid #d8d1c6;border-radius:15px;
+      font:inherit;font-size:14px;line-height:1.45;color:#594a3d;
+      text-wrap:balance;overflow-wrap:anywhere;cursor:pointer;
+    }
+    .dot-comment::before{
+      content:"";position:absolute;top:50%;left:-5px;width:8px;height:8px;
+      background:inherit;border:inherit;border-width:0 0 1px 1px;
+      transform:translateY(-50%) rotate(45deg);
+    }
+    .dot-comment:hover,.dot-comment:focus-visible{background:#fff3e2;border-color:#bc905f}
+    .dot-comment:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px}
+    .pick-label{
+      flex:none;padding:3px 7px;border-radius:99px;background:#28513e;color:#fff;
+      font-size:10px;font-weight:700;letter-spacing:.06em;line-height:1.3;white-space:nowrap;
+    }
+    .pick-label.is-new{background:#b8463b}
+    .pick-title::after{content:"\00a0→";color:var(--green)}
+    @media(max-width:460px){
+      .note-heading{flex-direction:column;align-items:flex-start;gap:18px}
+      .dot-comment{width:100%;font-size:13px;padding:8px}
+      .dot-comment::before{top:-5px;left:min(170px,75%);transform:rotate(135deg)}
+    }
     .blog-title-name{font-family:"BBH Hegarty",sans-serif;font-size:inherit;font-weight:400;line-height:1;letter-spacing:-.01em;color:#222}
     .blog-title-suffix{font-family:var(--font-body);font-size:.46em;font-weight:500;line-height:1.2;letter-spacing:0;color:#777}
     .page-lead{margin:18px 0 32px;line-height:1.95;color:var(--ink);text-wrap:pretty}
@@ -56,6 +83,9 @@
     @media(prefers-reduced-motion:no-preference){
       @keyframes note-arrive{from{opacity:0;transform:translateY(8px)}}
       .page-title,.article-card.arrived,.article-view.is-open #article-body{animation:note-arrive .4s ease-out backwards}
+      .dot-comment{animation:note-arrive .3s .25s ease-out backwards}
+      @keyframes pick-bounce{45%{transform:translateY(-3px) scale(1.06)}}
+      .pick-label{animation:pick-bounce .38s ease-in-out .6s 2}
       .article-card{transition:transform .2s,box-shadow .2s}
       @keyframes hint-arrow{50%{transform:translateY(3px)}}
       .scroll-hint span{display:inline-block;animation:hint-arrow 1.6s ease-in-out 3}
@@ -130,13 +160,18 @@
 <body>
   <header class="topbar">
     <div class="top-inner">
-      <a class="brand" href="../index.html"><img class="brand-icon" src="../apps/smash/assets/smash-icon-512.png" alt="Smash!!!! アイコン" style="width:36px;height:36px;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a>
+      <a class="brand" href="../index.html"><img class="brand-icon" src="../apps/smash/assets/smash-icon-512.webp" alt="Smash!!!! アイコン" style="width:36px;height:36px;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a>
       <a class="back-link" href="../index.html">← アプリ一覧へ</a>
     </div>
   </header>
 
   <main>
-    <h1 class="page-title"><span class="blog-title-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="blog-title-suffix">開発ノート</span></h1>
+    <div class="note-heading">
+      <h1 class="page-title"><span class="blog-title-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="blog-title-suffix">開発ノート</span>
+        <img class="blog-dot" alt="" width="76" height="76">
+      </h1>
+      <button class="dot-comment" type="button" hidden></button>
+    </div>
     <p class="page-lead">アプリが生まれるまでの小さな物語。<br>つくる楽しさも、うまくいかなかったことも。<br>日々の気づきや発見を、少しずつ綴っています。</p>
     <div class="article-list" id="article-list" aria-live="polite"></div>
     <button class="scroll-hint" id="scroll-hint" type="button"><span aria-hidden="true">↓</span> 過去の記事へ</button>
@@ -156,6 +191,8 @@
   <div data-site-footer></div>
 
   <script>
+    const dotMonth = String(new Date().getMonth() + 1).padStart(2, "0");
+    document.querySelector(".blog-dot").src = `../assets/Dot-kun/Dot-kun_${dotMonth}.webp`;
     const list = document.getElementById("article-list");
     const view = document.getElementById("article-view");
     const title = document.getElementById("article-title");
@@ -194,6 +231,10 @@
       return Math.floor((now + 9 * 3600000 - Date.parse(date + "T00:00:00Z")) / 86400000);
     }
 
+    function isNewArticle(age) {
+      return age >= 0 && age < 7;
+    }
+
     function articleCategory(article) {
       return categories.has(article.category) ? article.category : "default";
     }
@@ -205,7 +246,7 @@
       return `<span class="category-label">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${label}
         </span><time class="article-date" datetime="${date}">${date}</time>
-        ${age >= 0 && age < 7 ? '<span class="new-label">NEW</span>' : ''}`;
+        ${isNewArticle(age) ? '<span class="new-label">NEW</span>' : ''}`;
     }
 
     hint.addEventListener("click", () => {
@@ -264,11 +305,46 @@
       related.hidden = false;
     }
 
+    const bubble = document.querySelector(".dot-comment");
+    let lastPick = "";
+    function showArticlePick() {
+      bubble.hidden = true;
+      const recent = [];
+      const older = [];
+      for (const article of articles) {
+        const age = articleAge(article.date);
+        if (!(age >= 0) || !article.title || !article.file) continue;
+        if (isNewArticle(age)) recent.push(article);
+        else older.push(article);
+      }
+      if (!recent.length && !older.length) return;
+      // 先に新着・過去を抽選し、同じ枠に別の記事があれば連続表示を避ける。
+      const candidates = recent.length && (!older.length || Math.random() < 0.8) ? recent : older;
+      const key = "tokdot.lastArticlePick";
+      try { lastPick ||= sessionStorage.getItem(key); } catch {}
+      const others = candidates.filter(article => article.file !== lastPick);
+      const pool = others.length ? others : candidates;
+      const article = pool[Math.floor(Math.random() * pool.length)];
+      const label = document.createElement("span");
+      label.className = candidates === recent ? "pick-label is-new" : "pick-label";
+      label.textContent = candidates === recent ? "NEW" : "PICK UP";
+      const pickTitle = document.createElement("span");
+      pickTitle.className = "pick-title";
+      pickTitle.innerHTML = headingHtml(article.title);
+      bubble.replaceChildren(label, pickTitle);
+      bubble.setAttribute("aria-label", label.textContent + "　" + article.title + " を読む");
+      bubble.onclick = () => openArticle(article);
+      bubble.hidden = false;
+      lastPick = article.file;
+      try { sessionStorage.setItem(key, lastPick); } catch {}
+    }
+
     function showList() {
       activeArticle = null;
       openedFiles.clear();
       view.classList.remove("is-open");
       list.style.display = "grid";
+      showArticlePick();
       history.replaceState(null, "", location.pathname);
       window.scrollTo({top:listPosition,behavior:"instant"});
       updateHint();
@@ -277,6 +353,7 @@
     async function openArticle(article) {
       if (!activeArticle) listPosition = scrollY;
       activeArticle = article;
+      bubble.hidden = true;
       related.hidden = true;
       hint.classList.remove("visible");
       list.style.display = "none";
@@ -347,6 +424,7 @@
         observeCards();
         const hashArticle = articles.find(article => article.file === hashFile);
         if (hashArticle) openArticle(hashArticle);
+        else showArticlePick();
       } catch {
         list.innerHTML = '<div class="error">記事一覧を読み込めませんでした。articles.jsonを確認してください。</div>';
       }

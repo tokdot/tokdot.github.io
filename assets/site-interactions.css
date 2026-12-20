@@ -273,17 +273,9 @@ button:active {
     linear-gradient(#fffbf5, #fff 55%, #fffcf7);
 }
 
-#ofuse-dialog .ofuse-heart {
+#ofuse-dialog .ofuse-ten {
   display: block;
-  margin: 0 auto 10px;
-  width: 46px;
-  height: 46px;
-  padding: 11px;
-  border-radius: 50%;
-  background: #ffe1d6;
-  color: #d85143;
-  fill: #ff8070;
-  box-shadow: 0 0 0 4px #ffffffb3;
+  margin: -8px auto 4px;
 }
 
 #ofuse-dialog::before {
@@ -295,7 +287,7 @@ button:active {
   height: 6px;
   border-radius: 50%;
   pointer-events: none;
-  box-shadow: -50px -8px #f6b653, -41px 7px #82b9a0, 36px -10px #f18b78, 46px 5px #efb447;
+  box-shadow: -60px -8px #f6b653, -51px 7px #82b9a0, 46px -10px #f18b78, 56px 5px #efb447;
 }
 
 #ofuse-dialog h2 {
@@ -368,7 +360,7 @@ button:active {
 @media (max-height: 640px) {
   #ofuse-dialog { padding-block: 12px; }
   #ofuse-dialog::before { top: 28px; }
-  #ofuse-dialog .ofuse-heart { width: 36px; height: 36px; padding: 8px; margin-bottom: 6px; }
+  #ofuse-dialog .ofuse-ten { width: 62px; height: 62px; margin-bottom: 0; }
   #ofuse-dialog h2, #ofuse-dialog p, #ofuse-dialog .ofuse-dialog-note { margin-bottom: 10px; }
   #ofuse-dialog .ofuse-dialog-policy { margin-top: 10px; padding-top: 10px; }
 }
