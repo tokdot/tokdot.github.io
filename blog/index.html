@@ -257,10 +257,9 @@
     });
 
     function updateHint() {
-      const footer = document.querySelector(".footer");
-      const bottom = footer ? footer.getBoundingClientRect().top : innerHeight - 55;
-      hint.classList.toggle("visible", !activeArticle && scrollY < 12 &&
-        list.childElementCount > 1 && list.getBoundingClientRect().bottom > bottom);
+      const page = document.documentElement;
+      hint.classList.toggle("visible", !activeArticle && list.childElementCount > 1 &&
+        page.scrollHeight - page.clientHeight - scrollY > 1);
     }
 
     function observeCards() {
@@ -274,9 +273,11 @@
         }, {rootMargin:"0px 0px -55px 0px"});
         list.querySelectorAll(".article-card").forEach(card => observer.observe(card));
       }
+      let hintTimer;
       window.addEventListener("scroll", () => {
-        if (scrollY >= 12) hint.classList.remove("visible");
-        else updateHint();
+        clearTimeout(hintTimer);
+        hint.classList.remove("visible");
+        if (!activeArticle) hintTimer = setTimeout(updateHint, 300);
       }, {passive:true});
       window.addEventListener("resize", updateHint);
       if ("ResizeObserver" in window) {

@@ -84,8 +84,43 @@
       font-size:14px;
     }
     .story-characters-title{flex-basis:100%;font-size:13px;font-weight:500;letter-spacing:.06em}
-    .story-characters figure{margin:0;width:min(140px,calc(50% - 8px))}
+    .character-button{
+      width:min(140px,calc(50% - 8px));padding:0;border:0;border-radius:16px;
+      background:transparent;color:inherit;font:inherit;
+    }
+    .character-button:focus-visible{outline:3px solid var(--accent)}
     .story-characters img{display:block;width:100%;height:auto}
+    html:has(.profile[open]){overflow:hidden}
+    .profile{
+      --tint:#fff0ef;--tone:#913f51;
+      width:min(390px,calc(100% - 28px));max-height:88vh;max-height:88dvh;
+      padding:0;border:0;border-radius:24px;color:var(--ink);background:white;
+      box-shadow:0 16px 60px #19231f33;overscroll-behavior:contain;
+    }
+    #dot-profile{--tint:#eaf5fa;--tone:#315e77}
+    .profile::backdrop{background:#17252180}
+    .profile header{text-align:center;padding:14px 0;background:linear-gradient(white,var(--tint))}
+    .profile img{display:block;width:clamp(100px,21vh,156px);height:auto;margin:auto}
+    .profile h2{margin:0;color:var(--tone);font-size:24px}
+    .profile button{
+      position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;
+      background:var(--tint);border:0;color:var(--tone);font-size:24px;cursor:pointer;
+    }
+    .profile dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:20px;line-height:1.6}
+    .profile dt{font-weight:700;color:var(--tone)}
+    .profile dd{margin:0}
+    .profile p{margin:0 16px 16px;padding:12px 16px;background:var(--tint);border-radius:16px;color:var(--tone)}
+    @media(prefers-reduced-motion:no-preference){
+      @keyframes character-hop{
+        0%,6%,100%{transform:translateY(0)}
+        2.5%{transform:translateY(-10px)}
+        4.5%{transform:translateY(0) scaleY(.96)}
+      }
+      .story-characters.arrived img{animation:character-hop 9s 1s infinite;transform-origin:bottom}
+      .story-characters.arrived .character-button:last-child img{animation-delay:5.5s}
+      @keyframes profile-enter{from{opacity:0;transform:scale(.94)}}
+      .profile[open]{animation:profile-enter .22s ease-out}
+    }
     .tokdot-story-body .story-steps{
       margin:28px 0;
       font-size:clamp(21px,4vw,25px);
@@ -161,14 +196,16 @@
       <p class="character-intro">こうして生まれたのが、<span>てんちゃんとドットくんです。</span></p>
       <div class="story-characters" role="group" aria-labelledby="characters-title">
         <span class="story-characters-title" id="characters-title">Tok.DoT 公式マスコット</span>
-        <figure>
+        <!-- <button class="character-button" type="button" aria-haspopup="dialog" aria-controls="ten-profile" aria-label="てんちゃんのプロフィール"> -->
+        <div class="character-button">
           <img src="assets/Ten-chan/TokDoT_Ten-chan_Official_.webp" width="1024" height="1024" loading="lazy" alt="桜の髪飾りをつけたテン">
-          <figcaption>てんちゃん</figcaption>
-        </figure>
-        <figure>
+          てんちゃん
+        </div><!-- </button> -->
+        <!-- <button class="character-button" type="button" aria-haspopup="dialog" aria-controls="dot-profile" aria-label="ドットくんのプロフィール"> -->
+        <div class="character-button">
           <img src="assets/Dot-kun/TokDoT_Dot-kun_Official_.webp" width="1024" height="1024" loading="lazy" alt="しっぽを横に添えて座るテン">
-          <figcaption>ドットくん</figcaption>
-        </figure>
+          ドットくん
+        </div><!-- </button> -->
       </div>
 
       <h3>Tok.DoTが届けたい想い</h3>
@@ -192,8 +229,64 @@
       <a class="app-link" href="index.html"><span aria-hidden="true">←</span>アプリ一覧へ</a>
     </nav>
   </main>
+  <!-- プロフィール調整中
+  <dialog class="profile" id="ten-profile" aria-labelledby="ten-name">
+    <div>
+      <button type="button" aria-label="閉じる">×</button>
+      <header>
+        <img src="assets/Ten-chan/TokDoT_Ten-chan_Official_.webp" alt="">
+        <h2 id="ten-name">てんちゃん</h2>
+      </header>
+      <dl>
+        <dt>性格</dt><dd>静かに熱く、負けず嫌い</dd>
+        <dt>好きなもの</dt><dd>からあげとM!LK</dd>
+        <dt>得意なこと</dt><dd>オーバーハンドサービス</dd>
+        <dt>口ぐせ</dt><dd>「牛乳のみたーい」<br>「おなか空いたー」</dd>
+      </dl>
+      <p>テニスのあとのからあげは、サイコー！</p>
+    </div>
+  </dialog>
+  <dialog class="profile" id="dot-profile" aria-labelledby="dot-name">
+    <div>
+      <button type="button" aria-label="閉じる">×</button>
+      <header>
+        <img src="assets/Dot-kun/TokDoT_Dot-kun_Official_.webp" alt="">
+        <h2 id="dot-name">ドットくん</h2>
+      </header>
+      <dl>
+        <dt>性格</dt><dd>のんびり屋だけど、好きなことにはとことん夢中</dd>
+        <dt>好きなもの</dt><dd>ワカサギ釣りと、寒い日のカップラーメン</dd>
+        <dt>得意なこと</dt><dd>小さなアタリを見逃さないこと</dd>
+        <dt>口ぐせ</dt><dd>「今日は釣れる気がする！」</dd>
+      </dl>
+      <p>今日も一日頑張るぞー</p>
+    </div>
+  </dialog>
+  -->
   <div data-site-footer></div>
   <script>
+    /* プロフィール調整中
+    document.querySelectorAll(".character-button").forEach(button => {
+      const profile = document.getElementById(button.getAttribute("aria-controls"));
+      button.addEventListener("click", () => {
+        profile.showModal();
+        profile.scrollTop = 0;
+        const portrait = profile.querySelector("img");
+        if (portrait.animate && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          portrait.animate([
+            { transform:"translateY(0)" },
+            { transform:"translateY(-9px)" },
+            { transform:"translateY(0)" }
+          ], { duration:360, easing:"ease-in-out" });
+        }
+      });
+      profile.querySelector("button").addEventListener("click", () => profile.close());
+      profile.addEventListener("click", event => {
+        if (event.target === profile) profile.close();
+      });
+    });
+
+    */
     if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {

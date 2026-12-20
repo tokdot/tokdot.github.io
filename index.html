@@ -1065,6 +1065,39 @@
       .section-bar h2 { font-size: 18px; }
       .card-category, .section-bar span { color: #566458; }
       .maker-banner strong { margin-bottom: 8px; }
+      .scroll-hint {
+        position: fixed;
+        bottom: calc(var(--fixed-footer-height, 56px) + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        white-space: nowrap;
+        min-height: 44px;
+        padding: 5px 14px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: #fffffff5;
+        box-shadow: 0 3px 14px #26372a16;
+        color: var(--green);
+      }
+
+      .scroll-hint.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes hint-arrow { 50% { transform: translateY(3px); } }
+        .scroll-hint span { display: inline-block; animation: hint-arrow 1.6s ease-in-out 3; }
+        .scroll-hint { transition: opacity .25s, visibility .25s; }
+      }
     </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1146,6 +1179,8 @@
           </aside>
         </main>
       </div>
+
+      <button class="scroll-hint" id="scroll-hint" type="button"><span aria-hidden="true">↓</span> ちょっとだけスクロール</button>
 
       <!-- 共通フッター -->
       <div data-site-footer></div>
@@ -1240,6 +1275,34 @@
       let activeFilter = "すべて";
 
       const grid = document.getElementById("app-grid");
+      const scrollHint = document.getElementById("scroll-hint");
+      let hintTimer;
+
+      function updateHint() {
+        const page = document.documentElement;
+        scrollHint.classList.toggle("visible", !hintTimer &&
+          page.scrollHeight - page.clientHeight - scrollY > 1);
+      }
+
+      scrollHint.addEventListener("click", () => {
+        window.scrollBy({
+          top: Math.min(innerHeight * 0.25, 200),
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+        });
+      });
+
+      window.addEventListener("scroll", () => {
+        clearTimeout(hintTimer);
+        scrollHint.classList.remove("visible");
+        hintTimer = setTimeout(() => {
+          hintTimer = null;
+          updateHint();
+        }, 300);
+      }, { passive: true });
+      window.addEventListener("resize", updateHint);
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(updateHint).observe(document.body);
+      }
       const search = document.getElementById("search");
 
       const previewDialog = document.getElementById("preview-dialog");
@@ -1393,6 +1456,7 @@
 
         if (!matches.length) {
           grid.innerHTML = '<div class="empty"><strong>アプリが見つかりませんでした</strong>検索キーワードやカテゴリを変えてみてください。</div>';
+          updateHint();
           return;
         }
 
@@ -1425,6 +1489,7 @@
           `)
           .join("");
         fitCardKinds();
+        updateHint();
       }
 
       window.addEventListener("resize", fitCardKinds);
