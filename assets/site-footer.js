@@ -101,6 +101,7 @@
         <h3>9. 規約の改訂</h3>
         <p>法令やサービス内容の変更などに応じて、法令に従い、必要な範囲で本規約を改訂することがあります。改訂する場合は、変更内容と適用開始日を事前に本サイトでお知らせします。</p>
       </div>
+      <button class="scroll-hint" type="button"><span aria-hidden="true">↓</span> 続きを表示</button>
     </dialog>
   `;
 
@@ -112,7 +113,7 @@
   const termsClose = mount.querySelector(".terms-dialog-close");
 
   if (ofuseDialog && ofuseTrigger && ofuseClose) {
-    ofuseTrigger.addEventListener("click", () => ofuseDialog.showModal());
+    ofuseTrigger.addEventListener("click", () => showModalKeepingScroll(ofuseDialog));
     ofuseClose.addEventListener("click", () => ofuseDialog.close());
     ofuseDialog.addEventListener("click", (event) => {
       if (event.target === ofuseDialog) ofuseDialog.close();
@@ -120,10 +121,57 @@
   }
 
   if (termsDialog && termsTrigger && termsClose) {
-    termsTrigger.addEventListener("click", () => termsDialog.showModal());
+    const body = termsDialog.querySelector(".terms-dialog-body");
+    const hint = termsDialog.querySelector(".scroll-hint");
+    let hintTimer;
+
+    function updateTermsHint() {
+      hint.classList.toggle("visible", termsDialog.open && !hintTimer &&
+        body.scrollHeight - body.clientHeight - body.scrollTop > 1);
+    }
+
+    hint.addEventListener("click", () => {
+      body.scrollBy({
+        top: Math.min(body.clientHeight * 0.5, 400),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+      });
+    });
+    body.addEventListener("scroll", () => {
+      clearTimeout(hintTimer);
+      hint.classList.remove("visible");
+      hintTimer = setTimeout(() => {
+        hintTimer = null;
+        updateTermsHint();
+      }, 300);
+    }, { passive: true });
+    window.addEventListener("resize", updateTermsHint);
+    if ("ResizeObserver" in window) new ResizeObserver(updateTermsHint).observe(body);
+
+    termsTrigger.addEventListener("click", () => {
+      showModalKeepingScroll(termsDialog);
+      updateTermsHint();
+    });
     termsClose.addEventListener("click", () => termsDialog.close());
     termsDialog.addEventListener("click", (event) => {
       if (event.target === termsDialog) termsDialog.close();
     });
   }
 })();
+
+function showModalKeepingScroll(dialog) {
+  if (dialog.open) return;
+  const root = document.documentElement;
+  const overflow = root.style.overflow;
+  const position = { left: window.scrollX, top: window.scrollY, behavior: "instant" };
+
+  dialog.showModal();
+  root.style.overflow = "hidden";
+  window.scrollTo(position);
+  const observer = new MutationObserver(() => {
+    if (dialog.open) return;
+    observer.disconnect();
+    root.style.overflow = overflow;
+    window.scrollTo(position);
+  });
+  observer.observe(dialog, { attributeFilter: ["open"] });
+}

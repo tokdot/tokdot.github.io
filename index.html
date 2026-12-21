@@ -1180,7 +1180,7 @@
         </main>
       </div>
 
-      <button class="scroll-hint" id="scroll-hint" type="button"><span aria-hidden="true">↓</span> ちょっとだけスクロール</button>
+      <button class="scroll-hint" id="scroll-hint" type="button"><span aria-hidden="true">↓</span> ぷちスクロール</button>
 
       <!-- 共通フッター -->
       <div data-site-footer></div>
@@ -1286,7 +1286,7 @@
 
       scrollHint.addEventListener("click", () => {
         window.scrollBy({
-          top: Math.min(innerHeight * 0.25, 200),
+          top: Math.min(innerHeight * 0.5, 400),
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
         });
       });
@@ -1304,6 +1304,29 @@
         new ResizeObserver(updateHint).observe(document.body);
       }
       const search = document.getElementById("search");
+      let incompleteList = false;
+      let listRestored = false;
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("a.detail-button, #preview-image-link");
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const appList = { filter: activeFilter, query: search.value, top: scrollY, detail: link.href };
+        history.replaceState({ ...history.state, appList }, "");
+        try { sessionStorage.setItem("appList", JSON.stringify(appList)); } catch {}
+      });
+
+      function restoreAppList() {
+        let state = history.state?.appList;
+        if (location.hash === "#app-list-return") {
+          try { state = JSON.parse(sessionStorage.getItem("appList")); } catch {}
+          if (state?.detail !== document.referrer) state = null;
+          history.replaceState({ ...history.state, appList: state }, "", location.pathname + location.search);
+        }
+        if (state) {
+          if (filters.includes(state.filter)) activeFilter = state.filter;
+          search.value = state.query;
+        }
+        return state;
+      }
 
       const previewDialog = document.getElementById("preview-dialog");
       const previewLink = document.getElementById("preview-image-link");
@@ -1340,7 +1363,7 @@
         previewImage.src = image.src;
         previewImage.alt = image.alt + "の詳細を見る";
         previewLink.href = previewDialog.querySelector(".detail-button").href = detail.href;
-        previewDialog.showModal();
+        showModalKeepingScroll(previewDialog);
         animatePreview(false);
       });
 
@@ -1454,8 +1477,9 @@
 
         document.getElementById("result-count").textContent = `${matches.length}件`;
 
+        const warning = incompleteList ? '<div class="empty">アプリ情報の取得に失敗しました。<button type="button" class="retry-button">再読み込み</button></div>' : "";
         if (!matches.length) {
-          grid.innerHTML = '<div class="empty"><strong>アプリが見つかりませんでした</strong>検索キーワードやカテゴリを変えてみてください。</div>';
+          grid.innerHTML = warning || '<div class="empty"><strong>アプリが見つかりませんでした</strong>検索キーワードやカテゴリを変えてみてください。</div>';
           updateHint();
           return;
         }
@@ -1487,7 +1511,7 @@
               </div>
             </article>
           `)
-          .join("");
+          .join("") + warning;
         fitCardKinds();
         updateHint();
       }
@@ -1520,15 +1544,23 @@
 
           apps = loaded.filter(Boolean);
           filters = ["すべて", ...new Set(apps.map((app) => app.category))];
+          incompleteList = apps.length < ids.length;
+          const state = listRestored ? null : restoreAppList();
+          listRestored = true;
           renderFilters();
           renderApps();
+          if (state) requestAnimationFrame(() => window.scrollTo({ top: state.top, behavior: "instant" }));
         } catch (error) {
           console.error("アプリ一覧を読み込めませんでした", error);
-          grid.innerHTML = '<div class="empty"><strong>アプリ一覧を読み込めませんでした</strong>ページを再読み込みしてください。</div>';
+          incompleteList = true;
+          grid.innerHTML = '<div class="empty"><strong>アプリ一覧を読み込めませんでした</strong><button type="button" class="retry-button">再読み込み</button></div>';
           document.getElementById("result-count").textContent = "0件";
         }
       }
 
+      grid.addEventListener("click", event => {
+        if (event.target.closest(".retry-button")) loadApps();
+      });
       search.addEventListener("input", renderApps);
       loadApps();
     </script>

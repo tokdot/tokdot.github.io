@@ -3,6 +3,66 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+.scroll-hint {
+  position: fixed;
+  bottom: calc(var(--fixed-footer-height, 55px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 5px 14px;
+  border: 1px solid var(--line, #e4e8e2);
+  border-radius: 99px;
+  background: #fffffff5;
+  box-shadow: 0 3px 14px #26372a16;
+  color: var(--green, #28513e);
+}
+
+.scroll-hint.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-hint:focus-visible {
+  outline: 2px solid var(--green, #28513e);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hint-arrow { 50% { transform: translateY(3px); } }
+  .scroll-hint span { display: inline-block; animation: hint-arrow 1.6s ease-in-out 3; }
+  .scroll-hint { transition: opacity .25s, visibility .25s; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled:active, .detail-button:active, .back-link:active, a.action:active {
+    translate: 0 1px;
+    scale: .98;
+  }
+}
+
+.retry-button {
+  display: block;
+  margin: 12px auto;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: #28513e;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+}
+
 a:active,
 button:active {
   opacity: 0.78;
@@ -198,7 +258,9 @@ button:active {
 }
 
 .ofuse-dialog {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(420px, calc(100% - 32px));
   max-width: calc(100% - 32px);
   padding: 30px 24px 24px;
@@ -392,7 +454,9 @@ button:active {
 }
 
 .terms-dialog {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(720px, calc(100% - 24px));
   max-width: calc(100% - 24px);
   max-height: 86vh;
@@ -456,6 +520,11 @@ button:active {
 .terms-dialog-close:focus-visible {
   outline: 2px solid #28513e;
   outline-offset: 3px;
+}
+
+.terms-dialog .scroll-hint {
+  position: absolute;
+  bottom: 10px;
 }
 
 .terms-dialog-body {

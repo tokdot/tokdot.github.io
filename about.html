@@ -229,6 +229,7 @@
       <a class="app-link" href="index.html"><span aria-hidden="true">←</span>アプリ一覧へ</a>
     </nav>
   </main>
+  <button class="scroll-hint" type="button" data-scroll-hint><span aria-hidden="true">↓</span> ぷちスクロール</button>
   <!-- プロフィール調整中
   <dialog class="profile" id="ten-profile" aria-labelledby="ten-name">
     <div>
@@ -298,6 +299,7 @@
       document.querySelectorAll(".story-characters, .story-steps").forEach(item => observer.observe(item));
     }
   </script>
+  <script src="assets/scroll-hint.js" defer></script>
   <script src="assets/site-footer.js" defer></script>
   <script src="assets/fixed-bars.js" defer></script>
 </body>

@@ -82,7 +82,7 @@
     #article-back-bottom{margin-top:12px}
     @media(prefers-reduced-motion:no-preference){
       @keyframes note-arrive{from{opacity:0;transform:translateY(8px)}}
-      .page-title,.article-card.arrived,.article-view.is-open #article-body{animation:note-arrive .4s ease-out backwards}
+      .page-title,.article-card.arrived{animation:note-arrive .4s ease-out backwards}
       .dot-comment{animation:note-arrive .3s .25s ease-out backwards}
       @keyframes pick-bounce{45%{transform:translateY(-3px) scale(1.06)}}
       .pick-label{animation:pick-bounce .38s ease-in-out .6s 2}
@@ -174,7 +174,7 @@
     </div>
     <p class="page-lead">アプリが生まれるまでの小さな物語。<br>つくる楽しさも、うまくいかなかったことも。<br>日々の気づきや発見を、少しずつ綴っています。</p>
     <div class="article-list" id="article-list" aria-live="polite"></div>
-    <button class="scroll-hint" id="scroll-hint" type="button"><span aria-hidden="true">↓</span> 過去の記事へ</button>
+    <button class="scroll-hint" id="scroll-hint" type="button" data-scroll-hint hidden><span aria-hidden="true">↓</span> 過去の記事へ</button>
     <article class="article-view" id="article-view">
       <button class="article-back" id="article-back" type="button"><span aria-hidden="true">←</span>開発ノート一覧へ</button>
       <div class="article-meta" id="article-meta"></div>
@@ -201,7 +201,23 @@
     const hint = document.getElementById("scroll-hint");
     const related = document.getElementById("related");
     let activeArticle = null;
-    let listPosition = 0;
+    let listPosition = history.state?.listPosition ?? 0;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+    function returnToList() {
+      if (history.state?.listDepth) history.go(-history.state.listDepth);
+      else {
+        history.replaceState({ listPosition }, "", location.pathname + location.search);
+        showList();
+      }
+    }
+
+    function showHistoryEntry() {
+      listPosition = history.state?.listPosition ?? 0;
+      const article = articles.find(item => item.file === decodeURIComponent(location.hash.slice(1)));
+      if (article) openArticle(article, false);
+      else showList();
+    }
     const openedFiles = new Set();
     let articles = [];
 
@@ -249,17 +265,10 @@
         ${isNewArticle(age) ? '<span class="new-label">NEW</span>' : ''}`;
     }
 
-    hint.addEventListener("click", () => {
-      window.scrollBy({
-        top: Math.min(innerHeight * 0.25, 200),
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-      });
-    });
-
-    function updateHint() {
-      const page = document.documentElement;
-      hint.classList.toggle("visible", !activeArticle && list.childElementCount > 1 &&
-        page.scrollHeight - page.clientHeight - scrollY > 1);
+    function setScrollHint(enabled, label) {
+      hint.hidden = !enabled;
+      hint.innerHTML = `<span aria-hidden="true">↓</span> ${label}`;
+      window.dispatchEvent(new Event("scrollhintchange"));
     }
 
     function observeCards() {
@@ -273,20 +282,6 @@
         }, {rootMargin:"0px 0px -55px 0px"});
         list.querySelectorAll(".article-card").forEach(card => observer.observe(card));
       }
-      let hintTimer;
-      window.addEventListener("scroll", () => {
-        clearTimeout(hintTimer);
-        hint.classList.remove("visible");
-        if (!activeArticle) hintTimer = setTimeout(updateHint, 300);
-      }, {passive:true});
-      window.addEventListener("resize", updateHint);
-      if ("ResizeObserver" in window) {
-        const sizes = new ResizeObserver(updateHint);
-        sizes.observe(list);
-        const footer = document.querySelector(".footer");
-        if (footer) sizes.observe(footer);
-      }
-      updateHint();
     }
 
     function showRelated(article) {
@@ -345,24 +340,32 @@
       openedFiles.clear();
       view.classList.remove("is-open");
       list.style.display = "grid";
+      setScrollHint(list.childElementCount > 1, "過去の記事へ");
       showArticlePick();
-      history.replaceState(null, "", location.pathname);
       window.scrollTo({top:listPosition,behavior:"instant"});
-      updateHint();
     }
 
-    async function openArticle(article) {
-      if (!activeArticle) listPosition = scrollY;
+    async function openArticle(article, push = true) {
+      if (push) {
+        if (!activeArticle) {
+          listPosition = scrollY;
+          history.replaceState({ listPosition }, "");
+        }
+        const listDepth = activeArticle ? (history.state?.listDepth || 0) : 0;
+        history.pushState({ listPosition, listDepth: activeArticle && !listDepth ? 0 : listDepth + 1 },
+          "", "#" + encodeURIComponent(article.file));
+      }
       activeArticle = article;
       bubble.hidden = true;
       related.hidden = true;
-      hint.classList.remove("visible");
+      setScrollHint(true, "ぷちスクロール");
       list.style.display = "none";
       view.classList.add("is-open");
       title.innerHTML = headingHtml(article.title);
       view.dataset.category = articleCategory(article);
       articleMeta.innerHTML = renderMeta(article);
       body.innerHTML = "<p>読み込んでいます。</p>";
+      window.scrollTo({ top: 0, behavior: "instant" });
 
       try {
         const response = await fetch(article.file);
@@ -387,15 +390,16 @@
             return `<h${level}>${headingHtml(headingMatch[2])}</h${level}>`;
           })
           .join("");
+        if (body.animate && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+        }
         openedFiles.add(article.file);
         showRelated(article);
       } catch {
         if (activeArticle !== article) return;
-        body.innerHTML = '<p class="error">記事を読み込めませんでした。ファイル名と先頭のメタデータを確認してください。</p>';
+        body.innerHTML = '<p class="error">記事を読み込めませんでした。<button type="button" class="retry-button">再読み込み</button></p>';
+        body.querySelector(".retry-button").onclick = () => openArticle(article, false);
       }
-
-      history.replaceState(null, "", `#${encodeURIComponent(article.file)}`);
-      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
 
     async function loadArticles() {
@@ -424,17 +428,24 @@
         const hashFile = decodeURIComponent(location.hash.slice(1));
         observeCards();
         const hashArticle = articles.find(article => article.file === hashFile);
-        if (hashArticle) openArticle(hashArticle);
-        else showArticlePick();
+        window.addEventListener("popstate", showHistoryEntry);
+        if (hashArticle) openArticle(hashArticle, false);
+        else {
+          setScrollHint(list.childElementCount > 1, "過去の記事へ");
+          showArticlePick();
+          if (listPosition) window.scrollTo({ top: listPosition, behavior: "instant" });
+        }
       } catch {
-        list.innerHTML = '<div class="error">記事一覧を読み込めませんでした。articles.jsonを確認してください。</div>';
+        list.innerHTML = '<div class="error">記事一覧を読み込めませんでした。<button type="button" class="retry-button">再読み込み</button></div>';
+        list.querySelector(".retry-button").onclick = loadArticles;
       }
     }
 
-    document.getElementById("article-back").addEventListener("click", showList);
-    document.getElementById("article-back-bottom").addEventListener("click", showList);
+    document.getElementById("article-back").addEventListener("click", returnToList);
+    document.getElementById("article-back-bottom").addEventListener("click", returnToList);
     loadArticles();
   </script>
+  <script src="../assets/scroll-hint.js" defer></script>
   <script src="../assets/site-footer.js" defer></script>
   <script src="../assets/fixed-bars.js" defer></script>
 </body>

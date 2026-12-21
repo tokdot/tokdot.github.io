@@ -169,6 +169,18 @@
       font-size:13px;
       text-align:center;
     }
+    .image-lightbox:has(.image-lightbox-status:not([hidden])){
+      min-width:min(300px,90vw);
+      min-height:160px;
+    }
+    .image-lightbox-count{
+      position:absolute;
+      top:10px;
+      left:16px;
+      font-size:16px;
+      font-variant-numeric:tabular-nums;
+      color:#36463c;
+    }
     .image-lightbox-close{
       position:absolute;
       top:7px;
@@ -334,8 +346,9 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="top-inner"><a class="brand" href="../index.html"><img class="brand-icon" src="smash/assets/smash-icon-512.webp" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="../index.html">← アプリ一覧へ</a></div></header>
+  <header class="topbar"><div class="top-inner"><a class="brand" href="../index.html"><img class="brand-icon" src="smash/assets/smash-icon-512.webp" alt="Smash!!!! アイコン" style="width:36px;height:36px;flex:none;object-fit:cover;border-radius:11px"><span class="brand-lockup"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span><span class="brand-tagline">Take Your Step.</span></span></a><a class="back-link" href="../index.html#app-list-return">← アプリ一覧へ</a></div></header>
   <main id="content"><p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>アプリ情報を読み込んでいます</strong>少々お待ちください。</div></main>
+  <button class="scroll-hint" type="button" data-scroll-hint><span aria-hidden="true">↓</span> ぷちスクロール</button>
   <div data-site-footer></div>
   <dialog class="ofuse-dialog app-launch-dialog" id="app-launch-dialog" aria-labelledby="app-launch-dialog-title">
     <button class="app-launch-dialog-close" type="button" aria-label="閉じる">×</button>
@@ -346,6 +359,7 @@
     </div>
   </dialog>
   <dialog class="image-lightbox" id="image-lightbox" aria-label="画像の拡大表示">
+    <output class="image-lightbox-count" aria-label="画像番号"></output>
     <button class="image-lightbox-close" type="button" aria-label="閉じる">×</button>
     <button class="image-lightbox-nav image-lightbox-prev" type="button" aria-label="前の画像" hidden><span aria-hidden="true">‹</span></button>
     <div class="image-lightbox-stage">
@@ -355,6 +369,7 @@
     <p class="image-lightbox-status" role="status" aria-live="polite" hidden></p>
     <button class="image-lightbox-nav image-lightbox-next" type="button" aria-label="次の画像" hidden><span aria-hidden="true">›</span></button>
   </dialog>
+  <script src="../assets/scroll-hint.js" defer></script>
   <script>
     const appId=new URLSearchParams(location.search).get('id');
     const content=document.getElementById('content');
@@ -534,11 +549,26 @@
         preloadLightboxImage(src).catch(error=>console.warn('Failed to preload adjacent lightbox image.',error));
       }
     }
+    function showImageRetry(retry){
+      imageLightboxStatus.innerHTML='画像を読み込めませんでした。<button type="button" class="retry-button">再読み込み</button>';
+      imageLightboxStatus.querySelector('button').onclick=retry;
+      imageLightboxStatus.hidden=false;
+    }
+    imageLightboxStage.addEventListener('error',event=>{
+      if(imageLightbox.open && event.target===imageLightboxImage){
+        showImageRetry(()=>showLightboxImage(currentLightboxIndex));
+      }
+    },true);
+    function updateLightboxCount(){
+      const total=content.querySelectorAll('.gallery-image').length;
+      imageLightbox.querySelector('.image-lightbox-count').textContent=total>1 ? (currentLightboxIndex+1)+' / '+total : '';
+    }
     function showLightboxImage(index){
       const triggers=[...content.querySelectorAll('.gallery-image')];
       if(!triggers.length)return;
       resetLightboxZoom();
       currentLightboxIndex=(index+triggers.length)%triggers.length;
+      updateLightboxCount();
       const image=triggers[currentLightboxIndex].querySelector('img');
       imageLightboxImage.classList.remove('image-lightbox-incoming');
       imageLightboxImage.classList.add('image-lightbox-active');
@@ -613,6 +643,7 @@
         imageLightboxImage.src=loadedImage.src;
         imageLightboxImage.alt=nextImage.alt;
         currentLightboxIndex=targetIndex;
+        updateLightboxCount();
         imageLightboxImage.style.transition='';
         imageLightboxImage.style.transform='';
         clearIncomingLightboxImage();
@@ -625,8 +656,7 @@
         imageLightboxImage.style.transition='transform 180ms ease-out';
         imageLightboxImage.style.transform='translateX(0)';
         clearIncomingLightboxImage();
-        imageLightboxStatus.textContent='画像を読み込めませんでした。もう一度お試しください。';
-        imageLightboxStatus.hidden=false;
+        showImageRetry(()=>navigateLightbox(direction));
         lightboxNavigationInProgress=false;
         lightboxNavigationQueue=[];
       }
@@ -635,6 +665,7 @@
       if(!lightboxSwipeTransitionActive)return;
       clearTimeout(lightboxSwipeResetTimer);
       currentLightboxIndex=lightboxTransitionTargetIndex;
+      updateLightboxCount();
       lightboxTransitionTargetIndex=-1;
 
       const previousImage=imageLightboxImage;
@@ -652,8 +683,16 @@
       preloadAdjacentLightboxImages(currentLightboxIndex);
       processLightboxNavigationQueue();
     }
-    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{showError('アプリが見つかりません','アプリ一覧に戻って、別のアプリを選んでください。')}}
-    function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html">アプリ一覧へ戻る</a></p></div>`}
+    async function loadApp(){if(!appId||! /^[a-z0-9-]+$/.test(appId)){showError('アプリが見つかりません','一覧ページからアプリを選んでください。');return}try{const response=await fetch(`./${encodeURIComponent(appId)}/app.json`);if(!response.ok)throw new Error('not found');const app=await response.json();if(app.id!==appId)throw new Error('invalid id');renderApp(app)}catch{
+      showError('アプリ情報を読み込めませんでした','通信環境をご確認ください。');
+      const retry=document.createElement('button');
+      retry.type='button';
+      retry.className='retry-button';
+      retry.textContent='再読み込み';
+      retry.onclick=()=>location.reload();
+      content.querySelector('.error').append(retry);
+    }}
+    function showError(title,message){document.getElementById('content').innerHTML=`<p class="breadcrumb"><a href="../index.html">ホーム</a>　›　アプリ詳細</p><div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}<p><a href="../index.html#app-list-return">アプリ一覧へ戻る</a></p></div>`}
     function renderApp(app){document.title=app.pageTitle||`${app.name} — Tok.DoT`;document.querySelector('meta[name="description"]').content=app.summary?.replace(/\r?\n/g,'')||app.description||'';content.dataset.theme=app.theme||'default';const links=(app.links||[]).filter(link=>link.url).map(link=>`<a class="action primary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label||'アプリを開く')} ↗</a>`).join('');const screenshots=(app.screenshots||[]).map(image=>`<figure><button class="gallery-image" type="button" aria-label="画像を拡大表示: ${escapeHtml(image.alt||app.name)}"><img src="${escapeHtml(assetPath(image.src))}" alt="${escapeHtml(image.alt||app.name)}" loading="lazy"></button><figcaption>${escapeHtml(image.caption||'')}</figcaption></figure>`).join('');const features=(app.features||[]).map(feature=>{
       const preview=feature.preview && (app.screenshots||[]).find(image=>image.src===feature.preview);
       return `<article class="feature-card${preview?' featured-game':''}">
@@ -717,7 +756,7 @@
     window.addEventListener('resize',fitAppFactValues);
     if(document.fonts)document.fonts.ready.then(fitAppFactValues);
 
-    content.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const appLink=event.target.closest('.app-summary .actions a.action.primary, .app-closing a.action.primary');if(appLink&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();appLaunchOpen.href=appLink.href;appLaunchDialog.showModal();return}const trigger=event.target.closest('.gallery-image');if(!trigger)return;const triggers=[...content.querySelectorAll('.gallery-image')];showLightboxImage(triggers.indexOf(trigger));lockLightboxPageScroll();imageLightbox.showModal()});
+    content.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const appLink=event.target.closest('.app-summary .actions a.action.primary, .app-closing a.action.primary');if(appLink&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();appLaunchOpen.href=appLink.href;showModalKeepingScroll(appLaunchDialog);return}const trigger=event.target.closest('.gallery-image');if(!trigger)return;const triggers=[...content.querySelectorAll('.gallery-image')];showLightboxImage(triggers.indexOf(trigger));lockLightboxPageScroll();imageLightbox.showModal()});
     document.querySelector('.app-launch-dialog-close').addEventListener('click',()=>appLaunchDialog.close());
     appLaunchDialog.addEventListener('click',event=>{if(event.target===appLaunchDialog)appLaunchDialog.close()});
     appLaunchOpen.addEventListener('click',()=>appLaunchDialog.close());
