@@ -68,6 +68,14 @@
     .app-summary[data-theme="double-bite"] .brand-concept{color:#64594f}
     .app-summary[data-theme="double-bite"] .action.primary{background:var(--app-accent);color:#fff}
     .app-summary[data-theme="double-bite"] .action.secondary{background:#ead8c9;color:#794938}
+    .section-title h2{display:flex;align-items:center;gap:8px}
+    .section-title h2::before{
+      content:"";
+      flex:0 0 4px;
+      height:1em;
+      border-radius:2px;
+      background:currentColor;
+    }
     #content[data-theme="smash"] .section-title h2{color:#215634}
     #content[data-theme="smash"] .feature-card{border-top:3px solid #8eae45}
     #content[data-theme="double-bite"] .section-title h2{color:#8f4e3d}

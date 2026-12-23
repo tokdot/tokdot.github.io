@@ -206,7 +206,7 @@
         align-items: flex-end;
         justify-content: space-between;
         gap: 24px;
-        margin-bottom: 36px;
+        margin-bottom: 20px;
       }
 
       .intro p {
@@ -316,17 +316,67 @@
         animation: intro-rise 0.55s 0.42s both;
       }
 
+      .news { margin-bottom: 16px; }
+      .news .section-bar { justify-content: flex-start; gap: 10px; margin-bottom: 3px; }
+      .news ul { list-style: none; margin: 0; padding: 0; }
+      .news li { border-bottom: 1px solid var(--line); }
+      .news a {
+        display: grid;
+        grid-template-columns: max-content max-content minmax(0, 1fr);
+        gap: 8px;
+        align-items: center;
+        padding: 4px 0;
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 16px;
+        line-height: 1.35;
+      }
+      .news time { color: #566458; font-variant-numeric: tabular-nums; }
+      .news-tag {
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        color: var(--green);
+        background: var(--green-soft);
+      }
+      .news-tag[data-kind="アップデート"] { color: #215380; background: #e6f1fc; }
+      .news-tag[data-kind="新作公開"] { color: #884409; background: #fff0dc; }
+      .news-tag[data-kind="お知らせ"] { color: #62427a; background: #f3ebfa; }
+      .news-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .news li:first-child .news-title { color: var(--green); font-weight: 700; }
+      .news a:hover .news-title, .news a:focus-visible .news-title {
+        color: var(--green);
+        text-decoration: underline;
+      }
+      @media (max-width: 680px) {
+        .news a { gap: 5px; font-size: clamp(13px, 3.7vw, 15px); }
+        .news time { font-size: 12px; }
+      }
+
       .section-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 0 0 13px;
+        margin: 0 0 6px;
       }
 
       .section-bar h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         font-size: 16px;
         letter-spacing: -0.04em;
         margin: 0;
+      }
+
+      .section-bar h2::before {
+        content: "";
+        width: 4px;
+        height: 1em;
+        border-radius: 2px;
+        background: var(--green);
       }
 
       .section-bar span {
@@ -339,7 +389,7 @@
         gap: 8px;
         overflow: auto;
         scrollbar-width: none;
-        padding: 2px 0 15px;
+        padding: 2px 0 9px;
       }
 
       .filters::-webkit-scrollbar {
@@ -875,16 +925,20 @@
         }
 
         main {
-          padding: 23px 0 48px;
+          padding: 10px 0 48px;
         }
 
         .intro {
-          margin-bottom: 28px;
+          margin-bottom: 10px;
         }
+
+        .news { margin-bottom: 10px; }
+        .news a { padding: 3px 0; line-height: 1.25; }
 
         .intro h1 {
           font-size: min(25px, 7.3vw);
-          margin: 7px 0 12px;
+          line-height: 1.25;
+          margin: 5px 0 8px;
           transform: translateX(-0.35em);
         }
 
@@ -894,10 +948,11 @@
 
         .intro p {
           font-size: 11px;
+          line-height: 1.55;
         }
 
         .section-bar {
-          margin: 0 0 10px;
+          margin: 0 0 4px;
         }
 
         .section-bar h2 {
@@ -905,7 +960,7 @@
         }
 
         .filters {
-          padding-bottom: 12px;
+          padding-bottom: 7px;
         }
 
         .filter {
@@ -927,7 +982,7 @@
         }
 
         .app-card {
-          padding: 14px;
+          padding: 10px 12px;
           border-radius: 15px;
         }
 
@@ -937,16 +992,19 @@
         }
 
         .card-category {
-          margin: 14px 0 10px;
+          margin: 8px 0 6px;
         }
 
         .card-desc {
           min-height: 0;
+          line-height: 1.5;
         }
 
+        .card-desc strong { margin-bottom: 4px; line-height: 1.4; }
+
         .card-bottom {
-          margin-top: 16px;
-          padding-top: 14px;
+          margin-top: 7px;
+          padding-top: 7px;
         }
 
         .maker-banner {
@@ -1159,6 +1217,11 @@
             <div class="intro-characters" hidden>
               <img alt="" width="512" height="512">
             </div>
+          </section>
+
+          <section class="news" aria-labelledby="news-heading" hidden>
+            <div class="section-bar"><h2 id="news-heading">新着情報</h2></div>
+            <ul id="news-list"></ul>
           </section>
 
           <div class="section-bar">
@@ -1519,6 +1582,66 @@
       window.addEventListener("resize", fitCardKinds);
       if (document.fonts) document.fonts.ready.then(fitCardKinds);
 
+      // 新着情報のカテゴリ別アイコン（24 × 24 のSVGパス）
+      const newsIcons = {
+        "開発ノート": "M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7 M9 15l1-4 8-8a2.12 2.12 0 0 1 3 3l-8 8z M16 5l3 3",
+        "アップデート": "M21 4v6h-6 M3 20v-6h6 M21 10A9 9 0 0 0 4 8 M3 14a9 9 0 0 0 17 2",
+        "新作公開": "M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4Z M19 2v6 M16 5h6",
+        "お知らせ": "M3 9h5l12-5v15L8 14H3z M8 9v5 M5 14l2 7h4l-2-6",
+      };
+
+      async function loadNews() {
+        const items = [
+          // 手動掲載例（種類は「新作公開」「アップデート」「お知らせ」）
+          // { date: "2026-12-12", kind: "お知らせ", title: "公式サイトを公開しました", href: "blog/index.html#2026-12-12.txt" },
+        ];
+        try {
+          const response = await fetch("blog/articles.json", { cache: "no-cache" });
+          if (!response.ok) throw new Error(String(response.status));
+          for (const article of await response.json()) {
+            if (!article?.title || !article.file) continue;
+            items.push({
+              date: article.date, kind: "開発ノート", title: article.title,
+              href: "blog/index.html#" + encodeURIComponent(article.file)
+            });
+          }
+        } catch (error) {
+          console.warn("新着情報の開発ノートを読み込めませんでした", error);
+        }
+
+        const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(new Date());
+        const latest = items.filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.date <= today)
+          .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+        const list = document.getElementById("news-list");
+        for (const item of latest) {
+          const row = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = item.href;
+          const time = document.createElement("time");
+          time.dateTime = item.date;
+          time.textContent = item.date.slice(5).replace("-", "/");
+          const tag = document.createElement("span");
+          tag.className = "news-tag";
+          tag.dataset.kind = item.kind;
+          tag.title = item.kind;
+          tag.setAttribute("role", "img");
+          tag.setAttribute("aria-label", item.kind);
+          const path = newsIcons[item.kind] || newsIcons["お知らせ"];
+          tag.innerHTML = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round"><path d="${path}"/></svg>`;
+          const title = document.createElement("span");
+          title.className = "news-title";
+          title.textContent = item.title;
+          title.title = item.title;
+          link.append(time, tag, title);
+          row.append(link);
+          list.append(row);
+        }
+        list.closest(".news").hidden = !latest.length;
+        updateHint();
+      }
+
       // 一覧ファイルと、各アプリの情報ファイルを読み込む
       async function loadApps() {
         try {
@@ -1562,6 +1685,7 @@
         if (event.target.closest(".retry-button")) loadApps();
       });
       search.addEventListener("input", renderApps);
+      loadNews();
       loadApps();
     </script>
     <script src="assets/site-footer.js" defer></script>
