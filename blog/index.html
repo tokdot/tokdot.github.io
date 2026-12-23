@@ -152,6 +152,10 @@
       color:var(--green);font-size:14px;white-space:nowrap;opacity:0;
     }
     .scroll-hint.visible{opacity:1;visibility:visible;pointer-events:auto}
+    .brand-story{margin:32px 0 14px;padding:16px 18px;background:#e9eee7;border-radius:16px;line-height:1.7;text-wrap:balance}
+    .brand-story strong{display:block;margin-bottom:4px;color:var(--green)}
+    .brand-story a{display:inline-block;margin-top:8px;padding:4px 0;color:var(--green);font-weight:700;text-underline-offset:4px}
+    .brand-story .brand-name{font-size:inherit;color:inherit}
     .related{margin:32px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
     .related h2{margin:0 0 12px;border:0;padding:0;font-size:18px}
     .related-title{display:block;margin:8px 0;color:var(--accent);font-size:18px;line-height:1.6}
@@ -180,6 +184,11 @@
       <div class="article-meta" id="article-meta"></div>
       <h1 id="article-title"></h1>
       <div id="article-body"></div>
+      <aside class="brand-story" hidden>
+        <strong>ところで、Tok.DoTって、どんな意味？</strong>
+        この少し不思議な名前に込めた、小さな「点」のおはなし。<br>
+        <a href="../about.html"><span class="brand-name">Tok<span class="brand-name-dot">.</span>DoT</span>のこと <span aria-hidden="true">→</span></a>
+      </aside>
       <section class="related" id="related" hidden>
         <h2>こちらの記事もどうぞ</h2>
         <button class="article-card" type="button"></button>
@@ -200,6 +209,7 @@
     const body = document.getElementById("article-body");
     const hint = document.getElementById("scroll-hint");
     const related = document.getElementById("related");
+    const brandStory = view.querySelector(".brand-story");
     let activeArticle = null;
     let listPosition = history.state?.listPosition ?? 0;
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -356,6 +366,7 @@
           "", "#" + encodeURIComponent(article.file));
       }
       activeArticle = article;
+      brandStory.hidden = true;
       bubble.hidden = true;
       related.hidden = true;
       setScrollHint(true, "ぷちスクロール");
@@ -394,6 +405,7 @@
           body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
         }
         openedFiles.add(article.file);
+        brandStory.hidden = false;
         showRelated(article);
       } catch {
         if (activeArticle !== article) return;
