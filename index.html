@@ -570,14 +570,41 @@
         outline-offset: 3px;
       }
 
-      .card-preview {
+      .card-preview-frame {
         display: block;
         width: 100%;
         aspect-ratio: 4 / 3;
-        object-fit: contain;
+        overflow: hidden;
         background: #f1f2ef;
         border: 1px solid var(--line);
         border-radius: 8px;
+      }
+
+      .card-preview {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .app-card.entering .card-preview {
+          animation: preview-zoom 3s ease-in-out calc(.7s + var(--card-delay, 0s));
+        }
+        @keyframes preview-zoom {
+          50% { transform: scale(1.08); }
+        }
+
+        .app-card.pending:not(:focus-within) { opacity: 0; }
+        .app-card.entering {
+          animation: card-rise .7s ease-out var(--card-delay, 0s) backwards;
+        }
+        .app-card.entering:nth-child(even) { --card-delay: .15s; }
+        .app-card:focus-within { animation: none; }
+        @keyframes card-rise {
+          from { opacity: 0; translate: 0 25px; }
+          to { opacity: 1; translate: 0 0; }
+        }
       }
 
       .card-preview-fallback {
@@ -1375,6 +1402,13 @@
         document.fonts.ready.then(fitIntroCharacters);
       }
 
+      // トップページのロゴは再読み込みせず、先頭へ戻す。
+      document.querySelector(".topbar .brand").addEventListener("click", (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+
       // アプリ一覧、表示中のカテゴリ、画面要素
       let apps = [];
       let filters = ["すべて"];
@@ -1572,7 +1606,33 @@
       }
 
       // 検索文字とカテゴリに合うアプリカードを表示する
+      let cardObserver;
+      function observeCards() {
+        cardObserver?.disconnect();
+        const cards = grid.querySelectorAll(".app-card:not(.entering)");
+        if (!("IntersectionObserver" in window)) return;
+        const footer = Math.ceil(document.querySelector(".footer")?.getBoundingClientRect().height || 0);
+        cardObserver = new IntersectionObserver((entries, observer) => {
+          for (const entry of entries) {
+            if (entry.intersectionRatio < .25) continue;
+            entry.target.classList.replace("pending", "entering");
+            observer.unobserve(entry.target);
+          }
+        }, { threshold: .25, rootMargin: `0px 0px -${footer}px 0px` });
+        cards.forEach(card => {
+          if (card.offsetHeight * .25 >= innerHeight - footer) {
+            card.classList.remove("pending");
+            return;
+          }
+          card.classList.add("pending");
+          cardObserver.observe(card);
+        });
+      }
+      window.addEventListener("resize", observeCards);
+      window.addEventListener("load", observeCards);
+
       function renderApps() {
+        cardObserver?.disconnect();
         const query = search.value.trim().toLowerCase();
         const matches = apps.filter((app) => {
           const matchesCategory = activeFilter === "すべて" || app.category === activeFilter;
@@ -1603,7 +1663,9 @@
                   <div class="developer">${app.developer}<br><span class="card-kind">${app.kind}</span></div>
                 </div>
                 <button type="button" class="card-preview-link" aria-label="${app.name} の画像を拡大" aria-haspopup="dialog" aria-controls="preview-dialog">
-                  <img class="card-preview" src="apps/${app.id}/assets/preview-00.webp" alt="${app.name} アプリ画面" onerror="showCardPreviewFallback(this)">
+                  <span class="card-preview-frame">
+                    <img class="card-preview" src="apps/${app.id}/assets/preview-00.webp" alt="${app.name} アプリ画面" onerror="showCardPreviewFallback(this)">
+                  </span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/>
                   </svg>
@@ -1619,6 +1681,7 @@
           `)
           .join("") + warning;
         fitCardKinds();
+        observeCards();
         updateHint();
       }
 
