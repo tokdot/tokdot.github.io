@@ -19,7 +19,26 @@ body{font-family:var(--font-body)}
 .section-bar h2,.app-heading h1,.app-heading h3,.section-title h2,.feature-card h3,.tokdot-story-body h3{font-family:var(--font-display)}
 .app-heading h1.app-name-kosugi,.app-heading h3.app-name-kosugi{font-family:"Kosugi Maru",sans-serif;font-weight:400;font-style:normal;font-synthesis:none;letter-spacing:0}
 .app-heading h1.app-name-alfa,.app-heading h3.app-name-alfa{font-family:"Alfa Slab One",cursive;font-weight:400;font-style:normal;font-synthesis:none;letter-spacing:0}
-.app-heading h1.app-name-rubik,.app-heading h3.app-name-rubik{font-family:"Rubik Doodle Shadow",system-ui;letter-spacing:0;font-weight:400;font-style:normal;font-synthesis:none}
-.smash-exclamations{display:inline-block;background:linear-gradient(90deg,#f00 0%,#ff8c00 20%,#ff0 40%,#008000 60%,#00f 80%,#800080 100%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.app-heading h1.app-name-rubik,.app-heading h3.app-name-rubik{font-family:"Rubik Doodle Shadow",system-ui;letter-spacing:1px;font-weight:400;font-style:normal;font-synthesis:none}
+.smash-exclamations{display:inline-block;margin-left:2px;font-weight:bold;font-synthesis:weight}
+.smash-exclamations > span {
+  animation: smashRainbowFlow 1s linear infinite;
+}
+
+.smash-exclamations > span:nth-child(2) { animation-delay: -0.833333s; }
+.smash-exclamations > span:nth-child(3) { animation-delay: -0.666667s; }
+.smash-exclamations > span:nth-child(4) { animation-delay: -0.5s; }
+
+@keyframes smashRainbowFlow {
+  0%, 100% { color: #ffa3ad; }
+  16.6667% { color: #ffcca3; }
+  33.3333% { color: #ffeb9e; }
+  50% { color: #98e5b6; }
+  66.6667% { color: #a1c3ff; }
+  83.3333% { color: #d5afff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smash-exclamations > span { animation-play-state: paused; }
+}
 .eyebrow,.section-overline,.filter,.developer,.card-category,.maker-tag,.maker-link,.section-count,.fact strong,.fact span,.story-number{font-family:var(--font-label)}
 .maker-stamp{font-family:var(--font-hand)}
