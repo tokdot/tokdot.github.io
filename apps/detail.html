@@ -501,7 +501,7 @@
     const assetPath=path=>new URL(`./${appId}/${path}`,location.href).href;
     function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
     function appNameClass(app){return app.nameFont==='Alfa Slab One'?'app-name-alfa':app.nameFont==='Rubik Doodle Shadow'?'app-name-rubik':'app-name-kosugi'}
-    function appNameHtml(app){return app.id==='smash'?'Smash<span class="smash-exclamations">!!!!</span>':escapeHtml(app.name)}
+    function appNameHtml(app){return app.id==='smash'?'Smash<span class="smash-exclamations"><span>!</span><span>!</span><span>!</span><span>!</span></span>':escapeHtml(app.name)}
     function clearIncomingLightboxImage(){
       imageLightboxNextImage.hidden=true;
       imageLightboxNextImage.removeAttribute('src');
