@@ -45,6 +45,10 @@
       overflow-wrap:anywhere;
     }
     .tokdot-story-body .tokdot-philosophy{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:clamp(8px,2vw,24px);
       color:var(--accent);
       font-size:clamp(17px,3vw,21px);
       line-height:1.85;
@@ -52,6 +56,13 @@
       padding-bottom:24px;
       border-bottom:1px solid #d7e4ed;
     }
+    .logo-button{
+      width:clamp(42px,calc(100% - 15em),112px);
+      padding:0;border:0;border-radius:50%;background:transparent;font:inherit;cursor:pointer;
+      flex:none;
+    }
+    .logo-button img{display:block;width:100%;height:auto}
+    .logo-button:focus-visible{outline:3px solid var(--accent)}
     .tokdot-story-body h3{
       margin:40px 0 14px;
       padding-left:12px;
@@ -97,7 +108,45 @@
       padding:0;border:0;border-radius:24px;color:var(--ink);background:white;
       box-shadow:0 16px 60px #19231f33;overscroll-behavior:contain;
     }
-    #dot-profile{--tint:#eaf5fa;--tone:#315e77}
+    #dot-profile,#logo-dialog{--tint:#eaf5fa;--tone:#315e77}
+    #logo-dialog{
+      width:min(560px,calc(100% - 24px));max-height:94vh;max-height:94dvh;overflow:hidden;
+      background:linear-gradient(165deg,#eafafb,white 30%,white 74%,#fff4e8);
+    }
+    #logo-dialog button{background:transparent;z-index:1;top:4px;right:4px}
+    #logo-story{
+      max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;
+      --gutter:clamp(18px,6vw,48px);
+      padding:clamp(14px,3dvh,28px) var(--gutter) clamp(14px,3dvh,28px) calc(var(--gutter) + 16px);
+      text-align:left;font-size:clamp(14px,3.9vw,16px);line-height:1.65;
+      --space:clamp(12px,2.2dvh,22px);
+    }
+    #logo-story .logo-intro{
+      display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-bottom:var(--space);
+      font:400 clamp(24px,6vw,30px)/1 var(--font-brand);letter-spacing:.02em;
+    }
+    #logo-story .logo-intro b{color:#ff8b00;font-weight:inherit}
+    #logo-story img{width:clamp(42px,7dvh,60px);flex:none;margin:0}
+    #logo-story p{margin:0;padding:0;background:none;color:inherit;text-wrap:pretty}
+    #logo-story p:not(.logo-tagline){position:relative}
+    #logo-story p:not(.logo-tagline)::before{
+      content:"";position:absolute;inset:2px auto 2px -16px;width:4px;background:var(--logo-line,#9cafb7);
+    }
+    #logo-story .logo-dot{--logo-line:#ccc}
+    #logo-story .logo-sun{--logo-line:#ff8c00}
+    #logo-story .logo-sky{--logo-line:#00ced1}
+    #logo-story .logo-court{--logo-line:#d2691e}
+    #logo-story .logo-origin{color:var(--tone);margin-bottom:var(--space)}
+    #logo-story .logo-memory,#logo-story .logo-reflection{margin-top:var(--space)}
+    #logo-story .logo-tagline{
+      margin-top:var(--space);color:var(--tone);font:700 19px/1.4 var(--font-rounded);
+    }
+    @media(max-height:720px){
+      #logo-story{padding-block:12px;font-size:14px;line-height:1.5;--space:10px}
+    }
+    @media(max-height:590px){
+      #logo-story{--space:6px;line-height:1.45}
+    }
     .profile::backdrop{background:#17252180}
     .profile header{text-align:center;padding:14px 0;background:linear-gradient(white,var(--tint))}
     .profile img{display:block;width:clamp(100px,21vh,156px);height:auto;margin:auto}
@@ -111,6 +160,12 @@
     .profile dd{margin:0}
     .profile p{margin:0 16px 16px;padding:12px 16px;background:var(--tint);border-radius:16px;color:var(--tone)}
     @media(prefers-reduced-motion:no-preference){
+      @keyframes logo-story-enter{
+        from{opacity:0;transform:translateY(-6px)}
+      }
+      #logo-dialog[open] #logo-story p{
+        animation:logo-story-enter .52s ease-out backwards;
+      }
       @keyframes character-hop{
         0%,6%,100%{transform:translateY(0)}
         2.5%{transform:translateY(-10px)}
@@ -135,6 +190,10 @@
       .tokdot-story-body{padding:22px clamp(12px,4.8vw,18px)}
       .tokdot-story-body h3{margin-top:32px;font-size:19px}
       .tokdot-story-body .tokdot-philosophy{padding-bottom:20px}
+    }
+    @media(max-width:359px){
+      .tokdot-story-body .tokdot-philosophy{flex-direction:column;align-items:flex-start}
+      .logo-button{width:64px;align-self:center}
     }
     @media(max-width:360px){
       .tokdot-story-body h3{font-size:17px;padding-left:8px;letter-spacing:-.025em}
@@ -164,7 +223,12 @@
       <span class="tokdot-title-copy">Take Your Step.</span>
     </h2>
     <div class="tokdot-story-body">
-      <p class="tokdot-philosophy">一人のユーザーであり続ける。<br>自分が使いたいと思う<br>アプリを、ひとつずつ。</p>
+      <p class="tokdot-philosophy">
+        <span>一人のユーザーであり続ける。<br>自分が使いたいと思う<br>アプリを、ひとつずつ。</span>
+        <button class="logo-button" type="button" aria-haspopup="dialog" aria-controls="logo-dialog" aria-label="ロゴに込めた想いを読む">
+          <img src="apps/smash/assets/smash-icon-512.webp" width="512" height="512" alt="">
+        </button>
+      </p>
       <h3>「Tok.DoT（トックドット）」</h3>
       <p>初めてこの名前を見たとき、「どういう意味？」「変わった名前だね。」と思われるかもしれません。</p>
       <p>Tok.DoTは、ものづくりへの想いを込めた、個人開発の小さなブランドです。</p>
@@ -184,6 +248,7 @@
       <p>どんな大きな成果も、始まりは小さな一つの点です。</p>
       <p>大切にしているのは、結果だけではありません。</p>
       <p>その瞬間に生まれる、一つひとつの「点」です。</p>
+      <p>Tok.DoTのアプリづくりも、そんな小さな点から始まりました。</p>
 
       <h3>Double Bite!! が教えてくれたこと</h3>
       <p>ワカサギ釣り用ダブルカウンターアプリ「Double Bite!!」を開発していたとき、忘れられない出来事がありました。</p>
@@ -264,8 +329,42 @@
     </div>
   </dialog>
   -->
+  <dialog class="profile" id="logo-dialog" aria-label="Tok.DoTのロゴ">
+    <div>
+      <button type="button" aria-label="閉じる" autofocus>×</button>
+      <div id="logo-story" tabindex="0" role="region" aria-label="ロゴの由来">
+        <div class="logo-intro">
+          <img src="apps/smash/assets/smash-icon-512.webp" width="512" height="512" alt="水色とライトブラウンの円に、オレンジの点と白いDを描いたTok.DoTのロゴ">
+          <span aria-hidden="true">Tok<b>.</b>DoT</span>
+        </div>
+        <p class="logo-origin">Tok.DoTのロゴは、<br>ブランド名の「.D」から生まれました。</p>
+        <p class="logo-dot">「D」はDot（点）。一人ひとりの小さな一歩の始まりを。</p>
+        <p class="logo-sun">オレンジの「.」は、太陽のように、点にかける熱い想いを。</p>
+        <p class="logo-sky">ブルーは、どこまでも広がる青空を。</p>
+        <p class="logo-court">ライトブラウンは、娘たちが日々練習に励んだクレーコートを。</p>
+        <p class="logo-memory">Smash!!!!と同じロゴなのは、そこに原点があるから。</p>
+        <p>Tok.DoTのアプリづくりは、ここから始まりました。</p>
+        <p class="logo-reflection">あの日々の風景。<br>一歩を踏み出す勇気。<br>点にかけた熱い想い。</p>
+        <p>そのすべてを、この小さなロゴに重ねています。</p>
+        <p class="logo-tagline"><strong>Take Your Step.</strong></p>
+      </div>
+    </div>
+  </dialog>
   <div data-site-footer></div>
   <script>
+    const logoDialog = document.getElementById("logo-dialog");
+    logoDialog.querySelectorAll("#logo-story p").forEach((paragraph, index) => {
+      paragraph.style.animationDelay = (120 + index * 100) + "ms";
+    });
+    document.querySelector(".logo-button").addEventListener("click", () => {
+      logoDialog.showModal();
+      document.getElementById("logo-story").scrollTop = 0;
+    });
+    logoDialog.querySelector("button").addEventListener("click", () => logoDialog.close());
+    logoDialog.addEventListener("click", event => {
+      if (event.target === logoDialog) logoDialog.close();
+    });
+
     /* プロフィール調整中
     document.querySelectorAll(".character-button").forEach(button => {
       const profile = document.getElementById(button.getAttribute("aria-controls"));

@@ -351,6 +351,36 @@
       }
       .news ul::-webkit-scrollbar { display: none; }
       .news li { border-bottom: 1px solid #e9ede8; border-radius: 4px; scroll-snap-align: start; }
+      @media (prefers-reduced-motion: no-preference) {
+        .news ul { overflow-x: hidden; }
+        .news li:nth-child(-n+3) {
+          animation: news-slide .6s ease-out 1s backwards;
+        }
+        .news li:nth-child(2) { animation-delay: 1.15s; }
+        .news li:nth-child(3) { animation-delay: 1.3s; }
+        .news li:focus-within {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        @keyframes news-slide {
+          from { opacity: 0; transform: translateX(40px); }
+        }
+
+        .news li:first-child a { position: relative; }
+        .news li:first-child a::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 45%), transparent 65%)
+            100% 0 / 300% 100% no-repeat;
+          animation: news-shine 15s ease-in-out 2s 3;
+        }
+        @keyframes news-shine {
+          /* 15秒のうち最初の1秒だけ光を動かす */
+          6.6667%, 100% { background-position: 0 0; }
+        }
+      }
       .news a:focus-visible { outline-offset: -2px; }
       .news a {
         display: grid;
@@ -553,7 +583,29 @@
       }
 
       #preview-close:hover { background: #ffffffa8; }
-      #preview-image-link { display: block; width: fit-content; margin: auto; }
+      #preview-image-link {
+        display: block;
+        width: fit-content;
+        margin: auto;
+        overflow: hidden;
+        border-radius: 12px;
+        touch-action: none;
+        user-select: none;
+      }
+      #preview-image-link.zoomed { cursor: grab; }
+      #preview-image-link.zoomed:active { cursor: grabbing; }
+      #preview-zoom { display: flex; align-items: center; justify-content: center; gap: 8px; }
+      #preview-zoom button {
+        flex: 0 0 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--preview-tint);
+        color: inherit;
+        font-size: 22px;
+        cursor: pointer;
+      }
+      #preview-zoom button:disabled { opacity: .4; cursor: default; }
       #preview-image-link img {
         display: block;
         max-width: 100%;
@@ -1322,8 +1374,12 @@
     <dialog id="preview-dialog" aria-labelledby="preview-title" aria-describedby="preview-hint">
       <button type="button" id="preview-close" aria-label="閉じる" autofocus>×</button>
       <div id="preview-title" class="app-heading"></div>
-      <a id="preview-image-link"><img alt=""></a>
-      <p id="preview-hint">画像をタップして詳細を見る</p>
+      <a id="preview-image-link" draggable="false"><img alt="" draggable="false"></a>
+      <div id="preview-zoom">
+        <button type="button" aria-label="画像を縮小" disabled>−</button>
+        <p id="preview-hint">画像をタップして詳細を見る</p>
+        <button type="button" aria-label="画像を拡大">＋</button>
+      </div>
       <a class="detail-button">アプリ詳細へ</a>
     </dialog>
 
@@ -1406,7 +1462,10 @@
       document.querySelector(".topbar .brand").addEventListener("click", (event) => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        window.scrollTo({ top: 0, behavior: "instant" });
+        window.scrollTo({
+          top: 0,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+        });
       });
 
       // アプリ一覧、表示中のカテゴリ、画面要素
@@ -1420,8 +1479,11 @@
 
       function updateHint() {
         const page = document.documentElement;
+        const viewport = window.visualViewport;
+        const bottom = Math.max(scrollY + page.clientHeight,
+          viewport ? viewport.pageTop + viewport.height : 0);
         scrollHint.classList.toggle("visible", !hintTimer &&
-          page.scrollHeight - page.clientHeight - scrollY > 1);
+          page.scrollHeight - bottom > 8);
       }
 
       scrollHint.addEventListener("click", () => {
@@ -1440,6 +1502,7 @@
         }, 300);
       }, { passive: true });
       window.addEventListener("resize", updateHint);
+      window.visualViewport?.addEventListener("resize", updateHint);
       if ("ResizeObserver" in window) {
         new ResizeObserver(updateHint).observe(document.body);
       }
@@ -1475,6 +1538,67 @@
       let previewMotion;
       let previewClosing = false;
 
+      const [zoomOut, zoomIn] = document.querySelectorAll("#preview-zoom button");
+      const previewPointers = new Map();
+      let zoom = 1, offsetX = 0, offsetY = 0;
+      let movedPreview = false;
+
+      function setPreviewZoom(value, x = 0, y = 0, dx = 0, dy = 0) {
+        const next = Math.max(1, Math.min(4, value));
+        // 指の中心にある画像上の点を保ち、画像の端で移動を止める。
+        function position(offset, focus, delta, size) {
+          const limit = size * (next - 1) / 2;
+          const result = focus + delta + (offset - focus) * next / zoom;
+          return Math.max(-limit, Math.min(limit, result));
+        }
+        offsetX = position(offsetX, x, dx, previewLink.clientWidth);
+        offsetY = position(offsetY, y, dy, previewLink.clientHeight);
+        zoom = next;
+        previewImage.style.transform = zoom === 1 ? "" :
+          `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
+        previewLink.classList.toggle("zoomed", zoom > 1);
+        zoomOut.disabled = zoom === 1;
+        zoomIn.disabled = zoom === 4;
+      }
+
+      zoomOut.addEventListener("click", () => setPreviewZoom(zoom - .5));
+      zoomIn.addEventListener("click", () => setPreviewZoom(zoom + .5));
+      window.addEventListener("resize", () => {
+        if (previewDialog.open && zoom > 1) setPreviewZoom(zoom);
+      });
+      previewLink.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || previewPointers.size >= 2) return;
+        movedPreview = previewPointers.size > 0;
+        previewPointers.set(event.pointerId, event);
+        previewLink.setPointerCapture(event.pointerId);
+      });
+      previewLink.addEventListener("pointermove", (event) => {
+        const previous = previewPointers.get(event.pointerId);
+        if (!previous) return;
+        const dx = event.clientX - previous.clientX;
+        const dy = event.clientY - previous.clientY;
+        if (!movedPreview && Math.hypot(dx, dy) < 6) return;
+        movedPreview = true;
+        if (previewPointers.size === 2) {
+          const other = [...previewPointers.values()].find(p => p !== previous);
+          const distance = p => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY);
+          const rect = previewLink.getBoundingClientRect();
+          setPreviewZoom(zoom * distance(event) / Math.max(1, distance(previous)),
+            (previous.clientX + other.clientX - rect.left - rect.right) / 2,
+            (previous.clientY + other.clientY - rect.top - rect.bottom) / 2, dx / 2, dy / 2);
+        } else if (zoom > 1) {
+          setPreviewZoom(zoom, 0, 0, dx, dy);
+        }
+        previewPointers.set(event.pointerId, event);
+      });
+      previewLink.addEventListener("lostpointercapture", event => previewPointers.delete(event.pointerId));
+      previewLink.addEventListener("click", (event) => {
+        if (movedPreview && event.detail > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      });
+
       function animatePreview(closing) {
         previewMotion?.cancel();
         if (!previewDialog.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1504,6 +1628,9 @@
         previewImage.alt = image.alt + "の詳細を見る";
         previewLink.href = previewDialog.querySelector(".detail-button").href = detail.href;
         showModalKeepingScroll(previewDialog);
+        previewPointers.clear();
+        movedPreview = false;
+        setPreviewZoom(1);
         animatePreview(false);
       });
 
@@ -1524,7 +1651,7 @@
         closePreview();
       });
       previewDialog.addEventListener("click", (event) => {
-        if (!event.target.closest("a")) closePreview();
+        if (!event.target.closest("a, #preview-zoom button")) closePreview();
       });
       window.addEventListener("pagehide", () => {
         if (previewDialog.open) previewDialog.close();
